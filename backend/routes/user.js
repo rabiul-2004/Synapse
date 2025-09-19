@@ -9,10 +9,6 @@ const jwt_Secret = "thisIs@#$rabiul&^Sarkar";
 
 const userRouter = express.Router();
 
-userRouter.get("/", (req, res) => {
-  res.send("Hello World");
-});
-
 userRouter.post(
   "/signup",
   [
