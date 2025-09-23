@@ -1,54 +1,104 @@
 import NoteContext from "./NoteContext";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const NoteState = (props) => {
-  const [allnotes, setAllnotes] = useState([
-    {
-      _id: "68cd4e7e31a3fc4d6a4a7338",
-      user: "68cc10b375b3cf56e5b0b02f",
-      title: "Meeting Notes - Project Atlas",
-      description:
-        "Summary of key discussion points and action items from today’s project meeting.",
-      tag: "work",
-      createdAt: "2025-09-19T12:37:18.143Z",
-      updatedAt: "2025-09-19T12:37:18.143Z",
-      __v: 0,
-    },
-    {
-      _id: "68cd4e9031a3fc4d6a4a733a",
-      user: "68cc10b375b3cf56e5b0b02f",
-      title: "Book Ideas",
-      description:
-        "Rough outline and brainstorming for my next writing project.",
-      tag: "creative",
-      createdAt: "2025-09-19T12:37:36.995Z",
-      updatedAt: "2025-09-19T12:37:36.995Z",
-      __v: 0,
-    },
-    {
-      _id: "68cd4eac31a3fc4d6a4a733c",
-      user: "68cc10b375b3cf56e5b0b02f",
-      title: "Workout Tracker",
-      description: "Daily exercise log including sets, reps, and duration.",
-      tag: "health",
-      createdAt: "2025-09-19T12:38:04.171Z",
-      updatedAt: "2025-09-19T12:38:04.171Z",
-      __v: 0,
-    },
-    {
-      _id: "68cd4ebf31a3fc4d6a4a733e",
-      user: "68cc10b375b3cf56e5b0b02f",
-      title: "Travel Bucket List",
-      description: "Places I want to visit along with reasons and notes.",
-      tag: "personal",
-      createdAt: "2025-09-19T12:38:23.168Z",
-      updatedAt: "2025-09-19T12:38:23.168Z",
-      __v: 0,
-    },
-  ]);
+  const [allnotes, setAllnotes] = useState([]);
+  useEffect(() => {
+    const myHeaders = new Headers();
+    myHeaders.append(
+      "auth-token",
+      "eyJhbGciOiJIUzI1NiJ9.NjhjZDI5MmM1YzNlYjk1NmE1ZWFmZTQ5.LqYGWAWjl0o3uDP4vLn2Ic8jo6ejdaLAaa5tBfM-Iuw"
+    );
+
+    const requestOptions = {
+      method: "GET",
+      headers: myHeaders,
+      redirect: "manual",
+    };
+
+    fetch("http://localhost:3000/api/notes/getallnotes", requestOptions)
+      .then((response) => response.json())
+      .then((result) => setAllnotes(result))
+      .catch((error) => console.error(error));
+  }, [allnotes]);
+
+  const addNote = (formData) => {
+    const myHeaders = new Headers();
+    myHeaders.append(
+      "auth-token",
+      "eyJhbGciOiJIUzI1NiJ9.NjhjZDI5MmM1YzNlYjk1NmE1ZWFmZTQ5.LqYGWAWjl0o3uDP4vLn2Ic8jo6ejdaLAaa5tBfM-Iuw"
+    );
+    myHeaders.append("Content-Type", "application/json");
+
+    const raw = JSON.stringify({
+      title: formData.title,
+      description: formData.description,
+      tag: formData.tag,
+    });
+
+    const requestOptions = {
+      method: "POST",
+      headers: myHeaders,
+      body: raw,
+      redirect: "manual",
+    };
+
+    fetch("http://localhost:3000/api/notes/createnote", requestOptions)
+      .then((response) => response.json())
+      .then((result) => setAllnotes(allnotes.concat(result)))
+      .catch((error) => console.error(error));
+  };
+
+  const editNote = async (id, title, description, tag) => {
+    const myHeaders = new Headers();
+    myHeaders.append(
+      "auth-token",
+      "eyJhbGciOiJIUzI1NiJ9.NjhjZDI5MmM1YzNlYjk1NmE1ZWFmZTQ5.LqYGWAWjl0o3uDP4vLn2Ic8jo6ejdaLAaa5tBfM-Iuw"
+    );
+    myHeaders.append("Content-Type", "application/json");
+
+    const raw = JSON.stringify({ title, description, tag });
+
+    const requestOptions = {
+      method: "PUT",
+      headers: myHeaders,
+      body: raw,
+      redirect: "manual",
+    };
+
+    fetch(`http://localhost:3000/api/notes/updatenote/${id}`, requestOptions)
+      .then((response) => response.json())
+      .then((result) => console.log(result))
+      .catch((error) => console.error(error));
+
+    console.log("Editing note with id: ", id);
+  };
+
+  const deleteNote = async (id) => {
+    const myHeaders = new Headers();
+    myHeaders.append(
+      "auth-token",
+      "eyJhbGciOiJIUzI1NiJ9.NjhjZDI5MmM1YzNlYjk1NmE1ZWFmZTQ5.LqYGWAWjl0o3uDP4vLn2Ic8jo6ejdaLAaa5tBfM-Iuw"
+    );
+
+    const requestOptions = {
+      method: "DELETE",
+      headers: myHeaders,
+      redirect: "manual",
+    };
+
+    fetch(`http://localhost:3000/api/notes/deletenote/${id}`, requestOptions)
+      .then((response) => response.text())
+      .then((result) => {
+        console.log(result);
+        const newAllnote = allnotes.filter((item) => item._id !== id);
+        setAllnotes(newAllnote);
+      })
+      .catch((error) => console.error(error));
+  };
 
   return (
-    <NoteContext.Provider value={{ allnotes, setAllnotes }}>
+    <NoteContext.Provider value={{ allnotes, addNote, editNote, deleteNote }}>
       {props.children}
     </NoteContext.Provider>
   );
