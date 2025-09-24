@@ -3,31 +3,42 @@ import { useState, useEffect } from "react";
 
 const NoteState = (props) => {
   const [allnotes, setAllnotes] = useState([]);
-  useEffect(() => {
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    !!localStorage.getItem("token")
+  );
+
+  const getAuthHeaders = () => {
     const myHeaders = new Headers();
-    myHeaders.append(
-      "auth-token",
-      "eyJhbGciOiJIUzI1NiJ9.NjhjZDI5MmM1YzNlYjk1NmE1ZWFmZTQ5.LqYGWAWjl0o3uDP4vLn2Ic8jo6ejdaLAaa5tBfM-Iuw"
-    );
+    const token = localStorage.getItem("token");
+    if (token) {
+      myHeaders.append("auth-token", token);
+    }
+    return myHeaders;
+  };
+
+  const fetchAllNotes = () => {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+
+    const myHeaders = getAuthHeaders();
 
     const requestOptions = {
       method: "GET",
       headers: myHeaders,
-      redirect: "manual",
     };
 
     fetch("http://localhost:3000/api/notes/getallnotes", requestOptions)
       .then((response) => response.json())
       .then((result) => setAllnotes(result))
       .catch((error) => console.error(error));
-  }, [allnotes]);
+  };
+
+  useEffect(() => {
+    fetchAllNotes();
+  }, []);
 
   const addNote = (formData) => {
-    const myHeaders = new Headers();
-    myHeaders.append(
-      "auth-token",
-      "eyJhbGciOiJIUzI1NiJ9.NjhjZDI5MmM1YzNlYjk1NmE1ZWFmZTQ5.LqYGWAWjl0o3uDP4vLn2Ic8jo6ejdaLAaa5tBfM-Iuw"
-    );
+    const myHeaders = getAuthHeaders();
     myHeaders.append("Content-Type", "application/json");
 
     if (formData.tag === "") {
@@ -49,16 +60,15 @@ const NoteState = (props) => {
 
     fetch("http://localhost:3000/api/notes/createnote", requestOptions)
       .then((response) => response.json())
-      .then((result) => setAllnotes(allnotes.concat(result)))
+      .then((result) => {
+        setAllnotes(allnotes.concat(result));
+        fetchAllNotes();
+      })
       .catch((error) => console.error(error));
   };
 
   const editNote = async (id, title, description, tag) => {
-    const myHeaders = new Headers();
-    myHeaders.append(
-      "auth-token",
-      "eyJhbGciOiJIUzI1NiJ9.NjhjZDI5MmM1YzNlYjk1NmE1ZWFmZTQ5.LqYGWAWjl0o3uDP4vLn2Ic8jo6ejdaLAaa5tBfM-Iuw"
-    );
+    const myHeaders = getAuthHeaders();
     myHeaders.append("Content-Type", "application/json");
 
     const raw = JSON.stringify({ title, description, tag });
@@ -72,18 +82,14 @@ const NoteState = (props) => {
 
     fetch(`http://localhost:3000/api/notes/updatenote/${id}`, requestOptions)
       .then((response) => response.json())
-      .then((result) => console.log(result))
+      .then(() => {
+        fetchAllNotes();
+      })
       .catch((error) => console.error(error));
-
-    console.log("Editing note with id: ", id);
   };
 
   const deleteNote = async (id) => {
-    const myHeaders = new Headers();
-    myHeaders.append(
-      "auth-token",
-      "eyJhbGciOiJIUzI1NiJ9.NjhjZDI5MmM1YzNlYjk1NmE1ZWFmZTQ5.LqYGWAWjl0o3uDP4vLn2Ic8jo6ejdaLAaa5tBfM-Iuw"
-    );
+    const myHeaders = getAuthHeaders();
 
     const requestOptions = {
       method: "DELETE",
@@ -93,8 +99,7 @@ const NoteState = (props) => {
 
     fetch(`http://localhost:3000/api/notes/deletenote/${id}`, requestOptions)
       .then((response) => response.text())
-      .then((result) => {
-        console.log(result);
+      .then(() => {
         const newAllnote = allnotes.filter((item) => item._id !== id);
         setAllnotes(newAllnote);
       })
@@ -122,12 +127,16 @@ const NoteState = (props) => {
       .then((result) => {
         if (result.success) {
           localStorage.setItem("token", result.token);
+          setIsAuthenticated(true);
+          fetchAllNotes();
           return { success: true };
         } else {
           return { success: false, error: result.error };
         }
       })
       .catch((error) => console.error(error));
+
+    fetchAllNotes();
   };
 
   const dosignup = async (account) => {
@@ -152,17 +161,29 @@ const NoteState = (props) => {
       .then((result) => {
         if (result.success) {
           localStorage.setItem("token", result.token);
+          setIsAuthenticated(true);
+          fetchAllNotes();
           return { success: true };
         } else {
           return { success: false, error: result.error };
         }
       })
       .catch((error) => console.error(error));
+
+    fetchAllNotes();
   };
 
   return (
     <NoteContext.Provider
-      value={{ allnotes, addNote, editNote, deleteNote, dologin, dosignup }}
+      value={{
+        allnotes,
+        addNote,
+        editNote,
+        deleteNote,
+        dologin,
+        dosignup,
+        isAuthenticated,
+      }}
     >
       {props.children}
     </NoteContext.Provider>

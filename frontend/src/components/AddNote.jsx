@@ -15,7 +15,6 @@ const AddNote = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("Saved Note:", formData);
 
     addNote(formData);
 
@@ -33,9 +32,7 @@ const AddNote = () => {
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-200">
-            Title
-          </label>
+          <p className="block text-sm font-medium mb-1 text-gray-200">Title</p>
           <input
             type="text"
             name="title"
@@ -49,9 +46,9 @@ const AddNote = () => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-200">
+          <p className="block text-sm font-medium mb-1 text-gray-200">
             Description
-          </label>
+          </p>
           <textarea
             name="description"
             value={formData.description}
@@ -65,9 +62,7 @@ const AddNote = () => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-200">
-            Tag
-          </label>
+          <p className="block text-sm font-medium mb-1 text-gray-200">Tag</p>
           <input
             type="text"
             name="tag"
