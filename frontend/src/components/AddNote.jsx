@@ -44,6 +44,7 @@ const AddNote = () => {
             placeholder="Enter note title..."
             className="w-full bg-gray-700 border border-gray-600 rounded-xl px-4 py-2 text-gray-100 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 placeholder-gray-400"
             required
+            minLength={3}
           />
         </div>
 
@@ -59,6 +60,7 @@ const AddNote = () => {
             rows="4"
             className="w-full bg-gray-700 border border-gray-600 rounded-xl px-4 py-2 text-gray-100 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 placeholder-gray-400"
             required
+            minLength={5}
           />
         </div>
 
@@ -78,7 +80,15 @@ const AddNote = () => {
 
         <button
           type="submit"
-          className="w-full bg-emerald-600 text-white rounded-xl py-2 text-sm font-medium shadow-md hover:bg-emerald-700 hover:shadow-lg transition transform hover:-translate-y-0.5"
+          disabled={
+            formData.title.length < 3 || formData.description.length < 5
+          }
+          className={`w-full rounded-xl py-2 text-sm font-medium shadow-md transition transform
+    ${
+      formData.title.length < 3 || formData.description.length < 5
+        ? "bg-gray-500 text-gray-300 cursor-not-allowed"
+        : "bg-emerald-600 text-white hover:bg-emerald-700 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer"
+    }`}
         >
           💾 Save Note
         </button>

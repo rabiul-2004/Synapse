@@ -33,11 +33,13 @@ userRouter.post(
     })
       .then((user) => {
         const token = jwt.sign(user.id, jwt_Secret);
-        return res.json({ token });
+        return res.json({ success: true, token });
       })
       .catch((err) => {
         console.log("Error in creating user:", err.errmsg);
-        return res.status(500).json({ error: err.code, message: err.errmsg });
+        return res
+          .status(500)
+          .json({ success: false, error: err.code, message: err.errmsg });
       });
   }
 );
@@ -59,7 +61,9 @@ userRouter.post(
     });
 
     if (!user) {
-      return res.status(400).json({ error: "User Does Not Exists!!" });
+      return res
+        .status(400)
+        .json({ success: false, error: "User Does Not Exists!!" });
     }
 
     const validPassword = await bcrypt.compare(
@@ -69,10 +73,12 @@ userRouter.post(
 
     if (validPassword) {
       const token = jwt.sign(user.id, jwt_Secret);
-      return res.json({ token });
+      return res.json({ success: true, token });
     }
 
-    return res.status(400).json({ error: "Invalid Password!!!" });
+    return res
+      .status(400)
+      .json({ success: false, error: "Invalid Password!!!" });
   }
 );
 
@@ -80,10 +86,12 @@ userRouter.post("/getuser", fetchUser, async (req, res) => {
   try {
     const userId = req.user;
     const userdata = await User.findById(userId).select("-password");
-    return res.send(userdata);
+    return res.json({ success: true, userdata });
   } catch (error) {
     console.error(error);
-    return res.status(500).send("Internel Server Error!!!");
+    return res
+      .status(500)
+      .json({ success: false, error: "Internel Server Error!!!" });
   }
 });
 

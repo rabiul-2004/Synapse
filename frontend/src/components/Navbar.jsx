@@ -13,23 +13,41 @@ const Navbar = () => {
         </div>
 
         {/* Desktop Links */}
-        <ul className="hidden md:flex space-x-8 text-lg font-medium">
-          <li>
-            <Link className="hover:text-emerald-400 transition" to="/">
-              Home
+        <div className="hidden md:flex items-center space-x-8 text-lg font-medium">
+          <ul className="flex space-x-8">
+            <li>
+              <Link className="hover:text-emerald-400 transition" to="/">
+                Home
+              </Link>
+            </li>
+            <li>
+              <Link className="hover:text-emerald-400 transition" to="/about">
+                About
+              </Link>
+            </li>
+            <li>
+              <Link className="hover:text-emerald-400 transition" to="/contact">
+                Contact
+              </Link>
+            </li>
+          </ul>
+
+          {/* Auth Buttons */}
+          <div className="flex space-x-4">
+            <Link
+              to="/login"
+              className="px-4 py-2 rounded-lg border border-emerald-500 text-emerald-400 hover:bg-emerald-500 hover:text-white transition"
+            >
+              Login
             </Link>
-          </li>
-          <li>
-            <Link className="hover:text-emerald-400 transition" to="/about">
-              About
+            <Link
+              to="/signup"
+              className="px-4 py-2 rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 transition"
+            >
+              Signup
             </Link>
-          </li>
-          <li>
-            <Link className="hover:text-emerald-400 transition" to="/contact">
-              Contact
-            </Link>
-          </li>
-        </ul>
+          </div>
+        </div>
 
         {/* Mobile Menu Button */}
         <div
@@ -99,6 +117,22 @@ const Navbar = () => {
               </Link>
             </li>
           </ul>
+
+          {/* Auth Buttons for Mobile */}
+          <div className="flex flex-col space-y-3 px-6 pb-6">
+            <Link
+              to="/login"
+              className="px-4 py-2 rounded-lg border border-emerald-500 text-emerald-400 hover:bg-emerald-500 hover:text-white transition text-center"
+            >
+              Login
+            </Link>
+            <Link
+              to="/signup"
+              className="px-4 py-2 rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 transition text-center"
+            >
+              Signup
+            </Link>
+          </div>
         </div>
       )}
     </nav>

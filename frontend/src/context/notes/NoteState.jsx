@@ -30,6 +30,10 @@ const NoteState = (props) => {
     );
     myHeaders.append("Content-Type", "application/json");
 
+    if (formData.tag === "") {
+      formData.tag = "General";
+    }
+
     const raw = JSON.stringify({
       title: formData.title,
       description: formData.description,
@@ -97,8 +101,69 @@ const NoteState = (props) => {
       .catch((error) => console.error(error));
   };
 
+  const dologin = async (account) => {
+    const myHeaders = new Headers();
+    myHeaders.append("Content-Type", "application/json");
+
+    const raw = JSON.stringify({
+      email: account.email,
+      password: account.password,
+    });
+
+    const requestOptions = {
+      method: "POST",
+      headers: myHeaders,
+      body: raw,
+      redirect: "manual",
+    };
+
+    fetch("http://localhost:3000/api/user/login", requestOptions)
+      .then((response) => response.json())
+      .then((result) => {
+        if (result.success) {
+          localStorage.setItem("token", result.token);
+          return { success: true };
+        } else {
+          return { success: false, error: result.error };
+        }
+      })
+      .catch((error) => console.error(error));
+  };
+
+  const dosignup = async (account) => {
+    const myHeaders = new Headers();
+    myHeaders.append("Content-Type", "application/json");
+
+    const raw = JSON.stringify({
+      name: account.name,
+      email: account.email,
+      password: account.password,
+    });
+
+    const requestOptions = {
+      method: "POST",
+      headers: myHeaders,
+      body: raw,
+      redirect: "manual",
+    };
+
+    fetch("http://localhost:3000/api/user/signup", requestOptions)
+      .then((response) => response.json())
+      .then((result) => {
+        if (result.success) {
+          localStorage.setItem("token", result.token);
+          return { success: true };
+        } else {
+          return { success: false, error: result.error };
+        }
+      })
+      .catch((error) => console.error(error));
+  };
+
   return (
-    <NoteContext.Provider value={{ allnotes, addNote, editNote, deleteNote }}>
+    <NoteContext.Provider
+      value={{ allnotes, addNote, editNote, deleteNote, dologin, dosignup }}
+    >
       {props.children}
     </NoteContext.Provider>
   );
