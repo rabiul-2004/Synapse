@@ -1,5 +1,5 @@
 import { useState, useContext } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { EyeIcon, EyeOffIcon } from "@heroicons/react/outline";
 import NoteContext from "../context/notes/NoteContext";
 
@@ -18,10 +18,11 @@ const Signup = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const result = dosignup(formData);
-    if (result) {
+    const result = await dosignup(formData); // ✅ await async function
+
+    if (result.success) {
       navigate("/");
     } else {
       alert(result.error);
@@ -111,9 +112,9 @@ const Signup = () => {
 
         <p className="text-gray-400 text-center mt-6 text-sm">
           Already have an account?{" "}
-          <a href="/login" className="text-emerald-400 hover:underline">
+          <Link to="/login" className="text-emerald-400 hover:underline">
             Login
-          </a>
+          </Link>
         </p>
       </div>
     </div>

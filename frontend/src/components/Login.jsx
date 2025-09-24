@@ -17,10 +17,11 @@ const Login = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const result = dologin(formData);
-    if (result) {
+    const result = await dologin(formData); // ⬅️ await the async function
+
+    if (result.success) {
       navigate("/");
     } else {
       alert(result.error);

@@ -16,161 +16,140 @@ const NoteState = (props) => {
     return myHeaders;
   };
 
-  const fetchAllNotes = () => {
+  const fetchAllNotes = async () => {
     const token = localStorage.getItem("token");
     if (!token) return;
 
-    const myHeaders = getAuthHeaders();
-
-    const requestOptions = {
-      method: "GET",
-      headers: myHeaders,
-    };
-
-    fetch("http://localhost:3000/api/notes/getallnotes", requestOptions)
-      .then((response) => response.json())
-      .then((result) => setAllnotes(result))
-      .catch((error) => console.error(error));
+    try {
+      const response = await fetch(
+        "http://localhost:3000/api/notes/getallnotes",
+        {
+          method: "GET",
+          headers: getAuthHeaders(),
+        }
+      );
+      const result = await response.json();
+      setAllnotes(result);
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   useEffect(() => {
     fetchAllNotes();
   }, []);
 
-  const addNote = (formData) => {
-    const myHeaders = getAuthHeaders();
-    myHeaders.append("Content-Type", "application/json");
+  const addNote = async (formData) => {
+    try {
+      const myHeaders = getAuthHeaders();
+      myHeaders.append("Content-Type", "application/json");
 
-    if (formData.tag === "") {
-      formData.tag = "General";
+      if (formData.tag === "") {
+        formData.tag = "General";
+      }
+
+      const raw = JSON.stringify({
+        title: formData.title,
+        description: formData.description,
+        tag: formData.tag,
+      });
+
+      const response = await fetch(
+        "http://localhost:3000/api/notes/createnote",
+        {
+          method: "POST",
+          headers: myHeaders,
+          body: raw,
+        }
+      );
+
+      const result = await response.json();
+      setAllnotes(allnotes.concat(result));
+      fetchAllNotes();
+    } catch (error) {
+      console.error(error);
     }
-
-    const raw = JSON.stringify({
-      title: formData.title,
-      description: formData.description,
-      tag: formData.tag,
-    });
-
-    const requestOptions = {
-      method: "POST",
-      headers: myHeaders,
-      body: raw,
-      redirect: "manual",
-    };
-
-    fetch("http://localhost:3000/api/notes/createnote", requestOptions)
-      .then((response) => response.json())
-      .then((result) => {
-        setAllnotes(allnotes.concat(result));
-        fetchAllNotes();
-      })
-      .catch((error) => console.error(error));
   };
 
   const editNote = async (id, title, description, tag) => {
-    const myHeaders = getAuthHeaders();
-    myHeaders.append("Content-Type", "application/json");
+    try {
+      const myHeaders = getAuthHeaders();
+      myHeaders.append("Content-Type", "application/json");
 
-    const raw = JSON.stringify({ title, description, tag });
+      const raw = JSON.stringify({ title, description, tag });
 
-    const requestOptions = {
-      method: "PUT",
-      headers: myHeaders,
-      body: raw,
-      redirect: "manual",
-    };
+      await fetch(`http://localhost:3000/api/notes/updatenote/${id}`, {
+        method: "PUT",
+        headers: myHeaders,
+        body: raw,
+      });
 
-    fetch(`http://localhost:3000/api/notes/updatenote/${id}`, requestOptions)
-      .then((response) => response.json())
-      .then(() => {
-        fetchAllNotes();
-      })
-      .catch((error) => console.error(error));
+      fetchAllNotes();
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const deleteNote = async (id) => {
-    const myHeaders = getAuthHeaders();
+    try {
+      await fetch(`http://localhost:3000/api/notes/deletenote/${id}`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+      });
 
-    const requestOptions = {
-      method: "DELETE",
-      headers: myHeaders,
-      redirect: "manual",
-    };
-
-    fetch(`http://localhost:3000/api/notes/deletenote/${id}`, requestOptions)
-      .then((response) => response.text())
-      .then(() => {
-        const newAllnote = allnotes.filter((item) => item._id !== id);
-        setAllnotes(newAllnote);
-      })
-      .catch((error) => console.error(error));
+      const newAllnote = allnotes.filter((item) => item._id !== id);
+      setAllnotes(newAllnote);
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const dologin = async (account) => {
-    const myHeaders = new Headers();
-    myHeaders.append("Content-Type", "application/json");
+    try {
+      const response = await fetch("http://localhost:3000/api/user/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(account),
+      });
 
-    const raw = JSON.stringify({
-      email: account.email,
-      password: account.password,
-    });
+      const result = await response.json();
 
-    const requestOptions = {
-      method: "POST",
-      headers: myHeaders,
-      body: raw,
-      redirect: "manual",
-    };
-
-    fetch("http://localhost:3000/api/user/login", requestOptions)
-      .then((response) => response.json())
-      .then((result) => {
-        if (result.success) {
-          localStorage.setItem("token", result.token);
-          setIsAuthenticated(true);
-          fetchAllNotes();
-          return { success: true };
-        } else {
-          return { success: false, error: result.error };
-        }
-      })
-      .catch((error) => console.error(error));
-
-    fetchAllNotes();
+      if (result.success) {
+        localStorage.setItem("token", result.token);
+        setIsAuthenticated(true);
+        await fetchAllNotes();
+        return { success: true };
+      } else {
+        return { success: false, error: result.error };
+      }
+    } catch (error) {
+      console.error(error);
+      return { success: false, error: "Something went wrong. Try again." };
+    }
   };
 
   const dosignup = async (account) => {
-    const myHeaders = new Headers();
-    myHeaders.append("Content-Type", "application/json");
+    try {
+      const response = await fetch("http://localhost:3000/api/user/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(account),
+      });
 
-    const raw = JSON.stringify({
-      name: account.name,
-      email: account.email,
-      password: account.password,
-    });
+      const result = await response.json();
 
-    const requestOptions = {
-      method: "POST",
-      headers: myHeaders,
-      body: raw,
-      redirect: "manual",
-    };
-
-    fetch("http://localhost:3000/api/user/signup", requestOptions)
-      .then((response) => response.json())
-      .then((result) => {
-        if (result.success) {
-          localStorage.setItem("token", result.token);
-          setIsAuthenticated(true);
-          fetchAllNotes();
-          return { success: true };
-        } else {
-          return { success: false, error: result.error };
-        }
-      })
-      .catch((error) => console.error(error));
-
-    fetchAllNotes();
+      if (result.success) {
+        localStorage.setItem("token", result.token);
+        setIsAuthenticated(true);
+        await fetchAllNotes();
+        return { success: true };
+      } else {
+        return { success: false, error: result.error };
+      }
+    } catch (error) {
+      console.error(error);
+      return { success: false, error: "Something went wrong. Try again." };
+    }
   };
 
   return (
