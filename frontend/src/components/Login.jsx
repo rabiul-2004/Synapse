@@ -2,6 +2,7 @@ import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { EyeIcon, EyeOffIcon } from "@heroicons/react/outline";
 import NoteContext from "../context/notes/NoteContext";
+import { toast } from "react-toastify";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -22,9 +23,10 @@ const Login = () => {
     const result = await dologin(formData); // ⬅️ await the async function
 
     if (result.success) {
+      toast.success("Login Successful");
       navigate("/");
     } else {
-      alert(result.error);
+      toast.error(result.error);
     }
 
     // Clear form
