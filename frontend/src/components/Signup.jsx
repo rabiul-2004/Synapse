@@ -1,12 +1,12 @@
 import { useState, useContext } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { EyeIcon, EyeOffIcon } from "@heroicons/react/outline";
-import NoteContext from "../context/notes/NoteContext";
+import AuthContext from "../context/auth/AuthContext";
 import { toast } from "react-toastify";
 
 const Signup = () => {
   const navigate = useNavigate();
-  const { dosignup, getuser } = useContext(NoteContext);
+  const { dosignup, getuser } = useContext(AuthContext);
   const [formData, setFormData] = useState({
     name: "",
     email: "",

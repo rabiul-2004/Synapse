@@ -1,10 +1,10 @@
 import { useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import NoteContext from "../context/notes/NoteContext";
+import AuthContext from "../context/auth/AuthContext";
 import { toast } from "react-toastify";
 
 const Navbar = () => {
-  const { isAuthenticated, dologout } = useContext(NoteContext);
+  const { isAuthenticated, dologout } = useContext(AuthContext);
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
 

@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
 import Notes from "./Notes";
 import AddNote from "./AddNote";
-import NoteContext from "../context/notes/NoteContext";
+import AuthContext from "../context/auth/AuthContext";
 import { useContext } from "react";
 
 const Home = () => {
-  const { isAuthenticated } = useContext(NoteContext);
+  const { isAuthenticated } = useContext(AuthContext);
 
   if (!isAuthenticated) {
     // Not logged in view
