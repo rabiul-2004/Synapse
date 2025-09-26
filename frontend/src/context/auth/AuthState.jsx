@@ -24,8 +24,11 @@ const AuthState = (props) => {
         return { success: false, error: result.error };
       }
     } catch (error) {
-      console.error(error);
-      return { success: false, error: "Something went wrong. Try again." };
+      return {
+        success: false,
+        error: "Something went wrong. Try again.",
+        bhul: error,
+      };
     }
   };
 
@@ -47,8 +50,11 @@ const AuthState = (props) => {
         return { success: false, error: result.error };
       }
     } catch (error) {
-      console.error(error);
-      return { success: false, error: "Something went wrong. Try again." };
+      return {
+        success: false,
+        error: "Something went wrong. Try again.",
+        bhul: error,
+      };
     }
   };
 
@@ -73,8 +79,7 @@ const AuthState = (props) => {
       const result = await response.json();
       return result.userdata?.name || null;
     } catch (error) {
-      console.error(error);
-      return null;
+      return error;
     }
   };
 
