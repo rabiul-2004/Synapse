@@ -1,11 +1,10 @@
 const express = require("express");
+require("dotenv").config();
 const User = require("../models/User");
 const { body, validationResult } = require("express-validator");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const fetchUser = require("../middlewares/fetchUser");
-
-const jwt_Secret = "thisIs@#$rabiul&^Sarkar";
 
 const userRouter = express.Router();
 
@@ -34,7 +33,7 @@ userRouter.post(
         password: hashedPassword,
       });
 
-      const token = jwt.sign(user.id, jwt_Secret);
+      const token = jwt.sign(user.id, process.env.JWT_SECRET);
 
       return res.json({ success: true, token });
     } catch (err) {
@@ -75,7 +74,7 @@ userRouter.post(
       );
 
       if (validPassword) {
-        const token = jwt.sign(user.id, jwt_Secret);
+        const token = jwt.sign(user.id, process.env.JWT_SECRET);
         return res.json({ success: true, token });
       }
 

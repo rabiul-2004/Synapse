@@ -1,9 +1,9 @@
 const mongoose = require("mongoose");
-const MONGOURI = "mongodb://localhost:27017/inotebook";
+require("dotenv").config();
 
 const connectToMongo = () => {
   mongoose
-    .connect(MONGOURI)
+    .connect(process.env.MONGOURI)
     .then(() => {
       console.log("Connected to Mongo Successfully");
     })
