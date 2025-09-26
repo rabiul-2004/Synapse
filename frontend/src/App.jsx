@@ -1,6 +1,6 @@
 import "./App.css";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { ToastContainer, Bounce } from "react-toastify";
+import { ToastContainer, Flip } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
 
 import Navbar from "./components/Navbar";
@@ -25,7 +25,7 @@ function App() {
             <Route path="/signup" element={<Signup />}></Route>
           </Routes>
           <ToastContainer
-            position="top-right"
+            position="top-center"
             autoClose={1500}
             hideProgressBar={false}
             newestOnTop={true}
@@ -33,7 +33,7 @@ function App() {
             rtl={false}
             draggable
             theme="dark"
-            transition={Bounce}
+            transition={Flip}
           />
         </Router>
       </NoteState>

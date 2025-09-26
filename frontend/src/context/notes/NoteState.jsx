@@ -163,6 +163,19 @@ const NoteState = (props) => {
     setAllnotes([]);
   };
 
+  const getuser = async () => {
+    try {
+      const response = await fetch("http://localhost:3000/api/user/getuser", {
+        method: "POST",
+        headers: getAuthHeaders(),
+      });
+      const result = await response.json();
+      return result.userdata.name;
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   return (
     <NoteContext.Provider
       value={{
@@ -173,6 +186,7 @@ const NoteState = (props) => {
         dologin,
         dosignup,
         dologout,
+        getuser,
         isAuthenticated,
       }}
     >

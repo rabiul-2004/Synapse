@@ -6,7 +6,7 @@ import { toast } from "react-toastify";
 
 const Signup = () => {
   const navigate = useNavigate();
-  const { dosignup } = useContext(NoteContext);
+  const { dosignup, getuser } = useContext(NoteContext);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -24,30 +24,11 @@ const Signup = () => {
     const result = await dosignup(formData); // ✅ await async function
 
     if (result.success) {
-      toast.success("Signup Successful", {
-        position: "top-right",
-        autoClose: 2500,
-        hideProgressBar: false,
-        closeOnClick: false,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "dark",
-        transition: "Bounce",
-      });
+      const name = await getuser();
+      toast.success(`Welcome, ${name}`);
       navigate("/");
     } else {
-      toast.error(result.error, {
-        position: "top-right",
-        autoClose: 2500,
-        hideProgressBar: false,
-        closeOnClick: false,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "dark",
-        transition: "Bounce",
-      });
+      toast.error(result.error);
     }
 
     // Clear form

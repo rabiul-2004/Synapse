@@ -6,7 +6,7 @@ import { toast } from "react-toastify";
 
 const Login = () => {
   const navigate = useNavigate();
-  const { dologin } = useContext(NoteContext);
+  const { dologin, getuser } = useContext(NoteContext);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -23,7 +23,8 @@ const Login = () => {
     const result = await dologin(formData); // ⬅️ await the async function
 
     if (result.success) {
-      toast.success("Login Successful");
+      const name = await getuser();
+      toast.success(`Welcome, ${name}`);
       navigate("/");
     } else {
       toast.error(result.error);
