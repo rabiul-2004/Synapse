@@ -66,8 +66,10 @@ const NoteState = (props) => {
       const result = await response.json();
       setAllnotes(allnotes.concat(result));
       fetchAllNotes();
+      return { success: true };
     } catch (error) {
       console.error(error);
+      return { success: false };
     }
   };
 
@@ -83,10 +85,11 @@ const NoteState = (props) => {
         headers: myHeaders,
         body: raw,
       });
-
       fetchAllNotes();
+      return { success: true };
     } catch (error) {
       console.error(error);
+      return { success: false };
     }
   };
 
@@ -99,8 +102,10 @@ const NoteState = (props) => {
 
       const newAllnote = allnotes.filter((item) => item._id !== id);
       setAllnotes(newAllnote);
+      return { success: true };
     } catch (error) {
       console.error(error);
+      return { success: false };
     }
   };
 
@@ -152,6 +157,12 @@ const NoteState = (props) => {
     }
   };
 
+  const dologout = () => {
+    localStorage.removeItem("token");
+    setIsAuthenticated(false);
+    setAllnotes([]);
+  };
+
   return (
     <NoteContext.Provider
       value={{
@@ -161,6 +172,7 @@ const NoteState = (props) => {
         deleteNote,
         dologin,
         dosignup,
+        dologout,
         isAuthenticated,
       }}
     >

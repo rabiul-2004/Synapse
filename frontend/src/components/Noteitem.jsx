@@ -1,6 +1,7 @@
 import { useContext, useState } from "react";
 import NoteContext from "../context/notes/NoteContext";
 import EditNoteModal from "./EditNoteModal";
+import { toast } from "react-toastify";
 
 const Noteitem = ({ note }) => {
   const { editNote, deleteNote } = useContext(NoteContext);
@@ -9,14 +10,28 @@ const Noteitem = ({ note }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Handle update from modal
-  const handleUpdate = (updatedNote) => {
-    editNote(
+  const handleUpdate = async (updatedNote) => {
+    const response = await editNote(
       note._id,
       updatedNote.title,
       updatedNote.description,
       updatedNote.tag
     );
     setIsModalOpen(false);
+    if (response.success) {
+      toast.success("Note Updated");
+    } else {
+      toast.error("Updation failed !!");
+    }
+  };
+
+  const handleDelete = async (id) => {
+    const response = await deleteNote(id);
+    if (response.success) {
+      toast.success("Note Deleted");
+    } else {
+      toast.error("Deletion Failed !!");
+    }
   };
 
   return (
@@ -42,7 +57,7 @@ const Noteitem = ({ note }) => {
           <i
             className="fa-regular fa-trash-can cursor-pointer text-gray-300 hover:text-red-500 transition transform hover:scale-110"
             title="Delete Note"
-            onClick={() => deleteNote(note._id)}
+            onClick={() => handleDelete(note._id)}
           ></i>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useState, useContext } from "react";
 import NoteContext from "../context/notes/NoteContext";
+import { toast } from "react-toastify";
 
 const AddNote = () => {
   const { addNote } = useContext(NoteContext);
@@ -13,10 +14,15 @@ const AddNote = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    addNote(formData);
+    const response = await addNote(formData);
+    if (response.success) {
+      toast.success("Note Added");
+    } else {
+      toast.error("Failed to Add Note !!");
+    }
 
     setFormData({
       title: "",

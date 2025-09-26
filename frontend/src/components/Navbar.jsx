@@ -1,8 +1,18 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState, useContext } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import NoteContext from "../context/notes/NoteContext";
+import { toast } from "react-toastify";
 
 const Navbar = () => {
+  const { isAuthenticated, dologout } = useContext(NoteContext);
   const [isOpen, setIsOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    dologout();
+    navigate("/login");
+    toast.success("Logged Out Successfully");
+  };
 
   return (
     <nav className="bg-gray-900 text-gray-100 shadow-md sticky top-0 z-50">
@@ -34,18 +44,29 @@ const Navbar = () => {
 
           {/* Auth Buttons */}
           <div className="flex space-x-4">
-            <Link
-              to="/login"
-              className="px-4 py-2 rounded-lg border border-emerald-500 text-emerald-400 hover:bg-emerald-500 hover:text-white transition"
-            >
-              Login
-            </Link>
-            <Link
-              to="/signup"
-              className="px-4 py-2 rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 transition"
-            >
-              Signup
-            </Link>
+            {isAuthenticated ? (
+              <button
+                onClick={handleLogout}
+                className="px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600 transition"
+              >
+                Logout
+              </button>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="px-4 py-2 rounded-lg border border-emerald-500 text-emerald-400 hover:bg-emerald-500 hover:text-white transition"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/signup"
+                  className="px-4 py-2 rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 transition"
+                >
+                  Signup
+                </Link>
+              </>
+            )}
           </div>
         </div>
 
@@ -120,18 +141,29 @@ const Navbar = () => {
 
           {/* Auth Buttons for Mobile */}
           <div className="flex flex-col space-y-3 px-6 pb-6">
-            <Link
-              to="/login"
-              className="px-4 py-2 rounded-lg border border-emerald-500 text-emerald-400 hover:bg-emerald-500 hover:text-white transition text-center"
-            >
-              Login
-            </Link>
-            <Link
-              to="/signup"
-              className="px-4 py-2 rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 transition text-center"
-            >
-              Signup
-            </Link>
+            {isAuthenticated ? (
+              <button
+                onClick={handleLogout}
+                className="px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600 transition text-center"
+              >
+                Logout
+              </button>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="px-4 py-2 rounded-lg border border-emerald-500 text-emerald-400 hover:bg-emerald-500 hover:text-white transition text-center"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/signup"
+                  className="px-4 py-2 rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 transition text-center"
+                >
+                  Signup
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}
