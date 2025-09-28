@@ -1,0 +1,139 @@
+# 📝 Notes App (MERN)
+
+A simple and secure **Notes Management Application** built with **MERN stack** (MongoDB, Express, React, Node.js).  
+Users can **sign up, log in, create, edit, delete, and view notes**.  
+Authentication is powered by **JWT** and passwords are securely hashed with **bcrypt**.
+
+---
+
+## 🚀 Features
+
+- 🔐 **User Authentication** (Signup / Login / Logout)
+- 🛡️ **Password Hashing** with bcrypt
+- 📄 **CRUD Notes** (Create, Read, Update, Delete)
+- 🎭 **Context API** for state management (Auth & Notes)
+- 🌐 **RESTful APIs** (Express + MongoDB)
+- 🍪 **JWT-based authentication**
+- 🎉 **React-Toastify** notifications
+- 📱 Responsive frontend (React + React Router)
+
+---
+
+## 🛠️ Tech Stack
+
+**Frontend:**
+
+- React.js (Vite or CRA)
+- React Router DOM
+- React Toastify
+- Context API
+
+**Backend:**
+
+- Node.js
+- Express.js
+- MongoDB + Mongoose
+- JWT (jsonwebtoken)
+- bcryptjs
+- express-validator
+
+---
+
+## 📂 Project Structure
+
+```txt
+/backend
+ ├── models/
+ │   └── User.js
+ ├── routes/
+ │   └── userRouter.js
+ │   └── notesRouter.js
+ ├── middlewares/
+ │   └── fetchUser.js
+ ├── db.js
+ ├── index.js
+ └── .env
+
+/frontend
+ ├── src/
+ │   ├── components/
+ │   ├── context/
+ │   │   ├── auth/
+ │   │   │   └── AuthState.jsx
+ │   │   ├── notes/
+ │   │   │   └── NoteState.jsx
+ │   ├── App.jsx
+ │   └── main.jsx
+ |
+```
+
+---
+
+## ⚙️ Installation & Setup
+
+### 1️⃣ Clone Repo
+
+```bash
+git clone https://github.com/your-username/notes-app.git
+cd notes-app
+```
+
+### 2️⃣ Backend Setup
+
+```bash
+cd backend
+npm install
+```
+
+Create a `.env` file in `/backend`:
+
+```env
+MONGO_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/notes
+JWT_SECRET=yourSuperSecretKey
+PORT=3000
+```
+
+Start backend:
+
+```bash
+cd backend
+npm install
+nodemon index
+```
+
+### 3️⃣ Frontend Setup
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+---
+
+## 📌 API Endpoints
+
+### 🔐 Auth Routes
+
+| Method | Endpoint            | Description                  |
+| ------ | ------------------- | ---------------------------- |
+| POST   | `/api/user/signup`  | Register new user            |
+| POST   | `/api/user/login`   | Login existing user          |
+| POST   | `/api/user/getuser` | Get user details (protected) |
+
+### 📝 Notes Routes
+
+| Method | Endpoint                    | Description        |
+| ------ | --------------------------- | ------------------ |
+| GET    | `/api/notes/getallnotes`    | Get all user notes |
+| POST   | `/api/notes/createnote`     | Create a new note  |
+| PUT    | `/api/notes/updatenote/:id` | Update a note      |
+| DELETE | `/api/notes/deletenote/:id` | Delete a note      |
+
+---
+
+## 🛡️ Security
+
+- Passwords are **hashed** before storing in DB
+- **JWT** is used for authentication
+- Protected routes require a valid `auth-token` in headers
