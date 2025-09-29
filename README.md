@@ -16,6 +16,10 @@ Authentication is powered by **JWT** and passwords are securely hashed with **bc
 - 🍪 **JWT-based authentication**
 - 🎉 **React-Toastify** notifications
 - 📱 Responsive frontend (React + React Router)
+- 📬 **Contact Form**: Users can send messages via a contact form
+  - Messages are stored in MongoDB
+  - Admin receives email notifications
+  - Users receive confirmation emails
 
 ---
 
@@ -36,6 +40,8 @@ Authentication is powered by **JWT** and passwords are securely hashed with **bc
 - JWT (jsonwebtoken)
 - bcryptjs
 - express-validator
+- nodemailer (with Gmail OAuth2)
+- googleapis (OAuth2 for Gmail)
 
 ---
 
@@ -45,11 +51,17 @@ Authentication is powered by **JWT** and passwords are securely hashed with **bc
 /backend
  ├── models/
  │   └── User.js
+ │   └── Messages.js
  ├── routes/
  │   └── userRouter.js
  │   └── notesRouter.js
+ │   └── messageRouter.js
  ├── middlewares/
  │   └── fetchUser.js
+ ├── controllers/
+ |   └── messageController.js
+ ├── services/
+ |   └── mailService.js
  ├── db.js
  ├── index.js
  └── .env
@@ -80,17 +92,19 @@ cd notes-app
 
 ### 2️⃣ Backend Setup
 
-```bash
-cd backend
-npm install
-```
-
 Create a `.env` file in `/backend`:
 
 ```env
 MONGO_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/notes
 JWT_SECRET=yourSuperSecretKey
 PORT=3000
+
+GOOGLE_EMAIL_USER=your-email@gmail.com
+GOOGLE_CLIENT_ID=your-google-client-id
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+GOOGLE_REFRESH_TOKEN=your-google-refresh-token
+GOOGLE_REDIRECT_URI=your-google-redirect-url
+CONTACT_RECEIVER=your-email@gmail.com
 ```
 
 Start backend:
@@ -130,6 +144,12 @@ npm run dev
 | PUT    | `/api/notes/updatenote/:id` | Update a note      |
 | DELETE | `/api/notes/deletenote/:id` | Delete a note      |
 
+### 📝 Contact Routes
+
+| Method | Endpoint       | Description            |
+| ------ | -------------- | ---------------------- |
+| POST   | `/api/message` | Send a contact message |
+
 ---
 
 ## 🛡️ Security
@@ -137,3 +157,17 @@ npm run dev
 - Passwords are **hashed** before storing in DB
 - **JWT** is used for authentication
 - Protected routes require a valid `auth-token` in headers
+
+---
+
+## 📧 Contact Form (Email Setup)
+
+This app uses Gmail with OAuth2.
+To enable email notifications:
+
+1. Create a project in Google Cloud Console
+2. Enable Gmail API
+3. Generate OAuth 2.0 credentials (Client ID, Secret, Refresh Token)
+4. Add values to `.env` as shown above
+
+Both admin and users will receive styled HTML emails when the form is submitted.
