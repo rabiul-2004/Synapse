@@ -13,7 +13,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           vendor: ["react", "react-dom", "react-router-dom"],
-          ui: ["react-toastify", "@heroicons/react", "lucide-react"],
+          ui: ["react-toastify", "framer-motion"],
         },
       },
     },
