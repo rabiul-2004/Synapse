@@ -139,7 +139,7 @@ const Notes = () => {
             placeholder="Search notes…"
             value={localSearch}
             onChange={handleSearchChange}
-            className="w-full pl-10 pr-4 py-3 bg-transparent text-ink placeholder-ink-soft focus:outline-none"
+            className="w-full pl-12 pr-4 py-3 bg-transparent text-ink placeholder-ink-soft focus:outline-none"
             aria-label="Search notes"
           />
           <span className="line-draw" aria-hidden="true" />

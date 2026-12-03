@@ -73,11 +73,11 @@ const Navbar = () => {
           </ul>
 
           {/* Auth Buttons */}
-          <div className="flex space-x-3 ml-4 border-l border-ink pl-4">
+          <div className="flex items-center space-x-3 ml-4 border-l border-ink pl-4">
             {isAuthenticated ? (
               <button
                 onClick={handleLogout}
-                className="btn-paper btn-paper--danger text-mono text-sm py-2 px-4"
+                className="btn-paper btn-paper--danger text-mono text-sm"
               >
                 Logout
               </button>
@@ -86,14 +86,14 @@ const Navbar = () => {
                 <Link
                   to="/login"
                   onClick={closeMobileMenu}
-                  className="btn-paper text-mono text-sm py-2 px-4"
+                  className="btn-paper text-mono text-sm"
                 >
                   Login
                 </Link>
                 <Link
                   to="/signup"
                   onClick={closeMobileMenu}
-                  className="btn-paper btn-paper--primary text-mono text-sm py-2 px-4"
+                  className="btn-paper btn-paper--primary text-mono text-sm"
                 >
                   Signup
                 </Link>
@@ -160,7 +160,7 @@ const Navbar = () => {
             {isAuthenticated ? (
               <button
                 onClick={handleLogout}
-                className="btn-paper btn-paper--danger text-mono text-center py-2"
+                className="btn-paper btn-paper--danger text-mono text-center"
               >
                 Logout
               </button>
@@ -169,14 +169,14 @@ const Navbar = () => {
                 <Link
                   to="/login"
                   onClick={closeMobileMenu}
-                  className="btn-paper text-mono text-center py-2 block"
+                  className="btn-paper text-mono text-center block"
                 >
                   Login
                 </Link>
                 <Link
                   to="/signup"
                   onClick={closeMobileMenu}
-                  className="btn-paper btn-paper--primary text-mono text-center py-2 block"
+                  className="btn-paper btn-paper--primary text-mono text-center block"
                 >
                   Signup
                 </Link>

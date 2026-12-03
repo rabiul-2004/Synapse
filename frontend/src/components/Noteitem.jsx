@@ -112,30 +112,31 @@ const Noteitem = ({ note }) => {
           <p className="text-ink-soft text-sm leading-relaxed line-clamp-4">{note.description}</p>
         </div>
 
-        {/* Footer: date + actions */}
+        {/* Footer: date + tag + actions */}
         <div className="flex items-center justify-between mt-4 pt-3 border-t border-ink">
-          <span className="text-mono text-xs text-ink-soft">{formatDate(note.createdAt)}</span>
-          <span className="text-mono text-xs px-2 py-0.5 bg-ink/10 border-ink border rounded text-ink capitalize">{note.tag}</span>
-
-          <div className="flex items-center space-x-1 ml-4">
-            <button
-              className="p-2 rounded bg-paper border-ink border hover:bg-paper-deep transition-colors disabled:opacity-40"
-              title="Edit Note"
-              onClick={() => !isLoading && !isDeleting && setIsModalOpen(true)}
-              disabled={isLoading || isDeleting}
-              aria-label="Edit note"
-            >
-              <PencilIcon className="w-4 h-4 text-ink-soft hover:text-cobalt" />
-            </button>
-            <button
-              className="p-2 rounded bg-paper border-ink border hover:bg-blush hover:border-tomato transition-colors disabled:opacity-40"
-              title="Delete Note"
-              onClick={() => !isLoading && !isDeleting && handleDelete(note._id)}
-              disabled={isLoading || isDeleting}
-              aria-label="Delete note"
-            >
-              <TrashIcon className="w-4 h-4 text-ink-soft hover:text-tomato" />
-            </button>
+          <span className="text-mono text-xs text-ink-soft pl-3">{formatDate(note.createdAt)}</span>
+          <div className="flex items-center gap-2 ml-4">
+            <span className="text-mono text-xs px-2 py-0.5 bg-ink/10 border-ink border rounded text-ink capitalize whitespace-nowrap">{note.tag}</span>
+            <div className="flex items-center space-x-1">
+              <button
+                className="p-2 rounded bg-paper border-ink border hover:bg-paper-deep transition-colors disabled:opacity-40"
+                title="Edit Note"
+                onClick={() => !isLoading && !isDeleting && setIsModalOpen(true)}
+                disabled={isLoading || isDeleting}
+                aria-label="Edit note"
+              >
+                <PencilIcon className="w-4 h-4 text-ink-soft hover:text-cobalt" />
+              </button>
+              <button
+                className="p-2 rounded bg-paper border-ink border hover:bg-blush hover:border-tomato transition-colors disabled:opacity-40"
+                title="Delete Note"
+                onClick={() => !isLoading && !isDeleting && handleDelete(note._id)}
+                disabled={isLoading || isDeleting}
+                aria-label="Delete note"
+              >
+                <TrashIcon className="w-4 h-4 text-ink-soft hover:text-tomato" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
