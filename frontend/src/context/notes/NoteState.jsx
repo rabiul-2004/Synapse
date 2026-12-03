@@ -9,6 +9,12 @@ const NoteState = (props) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterTag, setFilterTag] = useState("All");
   const [isLoading, setIsLoading] = useState(false);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 1,
+  });
 
   const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
@@ -42,16 +48,6 @@ const NoteState = (props) => {
     setFilteredNotes(filtered);
   }, []);
 
-  const handleSearch = useCallback((term) => {
-    setSearchTerm(term);
-    filterNotes(allnotes, term, filterTag);
-  }, [allnotes, filterTag, filterNotes]);
-
-  const handleFilter = useCallback((tag) => {
-    setFilterTag(tag);
-    filterNotes(allnotes, searchTerm, tag);
-  }, [allnotes, searchTerm, filterNotes]);
-
   const fetchAllNotes = useCallback(async (page = 1, limit = 10) => {
     const token = localStorage.getItem("token");
     if (!token) return;
@@ -69,6 +65,9 @@ const NoteState = (props) => {
       if (result.success && result.notes) {
         setAllnotes(result.notes);
         filterNotes(result.notes, searchTerm, filterTag);
+        if (result.pagination) {
+          setPagination(result.pagination);
+        }
         return result.pagination || null;
       }
       return null;
@@ -80,14 +79,37 @@ const NoteState = (props) => {
     }
   }, [API_URL, getAuthHeaders, searchTerm, filterTag, filterNotes]);
 
+  const handleSearch = useCallback((term) => {
+    setSearchTerm(term);
+    // Reset to page 1 on search
+    fetchAllNotes(1, pagination.limit);
+  }, [filterTag, filterNotes, pagination.limit, fetchAllNotes]);
+
+  const handleFilter = useCallback((tag) => {
+    setFilterTag(tag);
+    // Reset to page 1 on filter change
+    fetchAllNotes(1, pagination.limit);
+  }, [searchTerm, filterNotes, pagination.limit, fetchAllNotes]);
+
   useEffect(() => {
     if (isAuthenticated) {
-      fetchAllNotes();
+      fetchAllNotes(1, 10);
     } else {
       setAllnotes([]);
       setFilteredNotes([]);
+      setPagination({ page: 1, limit: 10, total: 0, totalPages: 1 });
     }
   }, [isAuthenticated, fetchAllNotes]);
+
+  const goToPage = useCallback((page) => {
+    if (page >= 1 && page <= pagination.totalPages) {
+      fetchAllNotes(page, pagination.limit);
+    }
+  }, [fetchAllNotes, pagination.limit, pagination.totalPages]);
+
+  const changeLimit = useCallback((limit) => {
+    fetchAllNotes(1, limit);
+  }, [fetchAllNotes]);
 
   const addNote = useCallback(async (formData) => {
     try {
@@ -172,6 +194,7 @@ const NoteState = (props) => {
         allnotes,
         filteredNotes,
         isLoading,
+        pagination,
         addNote,
         editNote,
         deleteNote,
@@ -181,6 +204,8 @@ const NoteState = (props) => {
         filterTag,
         handleSearch,
         handleFilter,
+        goToPage,
+        changeLimit,
       }}
     >
       {props.children}

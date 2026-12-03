@@ -7,37 +7,45 @@ A secure, beautiful notes application — your second brain in the cloud.
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                        VERCEL EDGE NETWORK                       │
+│  ┌─────────────────────────────────────────────────────────┐   │
+│  │                   Frontend (Static)                      │   │
+│  │                    React + Vite                          │   │
+│  └─────────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────────┘
                               │
-         ┌────────────────────┼────────────────────┐
-         ▼                    ▼                    ▼
-┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
-│   Frontend      │  │   Backend       │  │   Database      │
-│   (Vercel)      │  │   (Vercel      │  │   (MongoDB      │
-│   Static + SSR  │  │   Functions)    │  │   Atlas)        │
-└────────┬────────┘  └────────┬────────┘  └────────┬────────┘
-         │                    │                    │
-         │   HTTPS + CORS     │   Mongoose         │
-         │◄───────────────────►│◄──────────────────►│
-         │                    │                    │
-         │   JWT in           │                    │
-         │   Authorization    │                    │
-         │   Header           │                    │
-         │                    │                    │
+                              │ HTTPS + CORS
+                              │ JWT in Authorization Header
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                        RENDER (Web Service)                      │
+│  ┌─────────────────────────────────────────────────────────┐   │
+│  │                    Backend (Express)                     │   │
+│  │                   Node.js + Mongoose                     │   │
+│  └─────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              │ Mongoose
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                        MONGODB ATLAS                             │
+│  ┌─────────────────────────────────────────────────────────┐   │
+│  │                      Database                            │   │
+│  └─────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
 ### Stack
 
 | Layer | Technology |
 |-------|------------|
-| **Frontend** | React 18, Vite, Tailwind CSS v4, React Router v6 |
+| **Frontend** | React 18, Vite, Tailwind CSS v4, React Router v7 |
 | **Backend** | Node.js 18+, Express 4, Mongoose 8 |
 | **Database** | MongoDB Atlas |
 | **Auth** | JWT (HS256), bcryptjs (cost 12) |
 | **Validation** | express-validator 7 |
-| **Security** | Helmet, CORS, Rate Limiting, Input Sanitization |
+| **Security** | Helmet, CORS, Rate Limiting, Input Sanitization, CSP |
 | **Email** | Nodemailer + Gmail OAuth2 |
-| **Deployment** | Vercel (Frontend + Backend as Serverless Functions) |
+| **Deployment** | **Frontend: Vercel** • **Backend: Render** • **Database: MongoDB Atlas** |
 
 ### Folder Structure
 
@@ -50,8 +58,7 @@ synapse/
 │   ├── routes/            # API route definitions
 │   ├── services/          # Business logic (email)
 │   ├── db.js              # MongoDB connection (cached)
-│   ├── index.js           # Express app (exported for serverless)
-│   ├── vercel.json        # Vercel serverless config
+│   ├── index.js           # Express app
 │   ├── package.json
 │   └── .env.example
 │
@@ -114,10 +121,10 @@ synapse/
 - **Authorization**: Every note operation verifies ownership (`note.user === req.user`)
 - **Input Validation**: express-validator on all endpoints, whitelist fields only
 - **NoSQL Injection**: Mongoose sanitizeFilter + ObjectId validation middleware
-- **XSS Protection**: Input sanitization middleware + CSP-ready
-- **Rate Limiting**: 20 req/15min on auth routes
+- **XSS Protection**: Input sanitization middleware + Content Security Policy (CSP)
+- **Rate Limiting**: 20 req/15min on auth routes, 60 req/min on notes CRUD
 - **CORS**: Restricted to `FRONTEND_URL` origin
-- **Headers**: Helmet with HSTS, no `X-Powered-By`
+- **Headers**: Helmet with HSTS, CSP, no `X-Powered-By`, referrer/COOP/CORP policies
 - **Body Limits**: 10kb JSON/urlencoded
 - **Error Handling**: Centralized, no stack traces leaked
 
@@ -160,14 +167,41 @@ npm install
 npm run dev
 ```
 
-### Deployment to Vercel
+### Deployment
 
+#### Frontend → Vercel
 1. Push to GitHub
-2. Import repo in Vercel (twice: once for frontend, once for backend)
-3. Configure environment variables in Vercel dashboard for each project
-4. Frontend: Set `VITE_API_URL` to backend Vercel URL
-5. Backend: Set all required env vars, `FRONTEND_URL` to frontend Vercel URL
-6. Deploy
+2. Import repo in Vercel (Frontend only)
+3. Configure environment variables:
+   - `VITE_API_URL` → Your Render backend URL (e.g., `https://synapse-backend.onrender.com`)
+4. Deploy
+
+#### Backend → Render
+1. Push to GitHub
+2. Create new Web Service on Render, connect GitHub repo
+3. Root Directory: `backend`
+4. Build Command: `npm install`
+5. Start Command: `npm start`
+6. Add environment variables (see below)
+7. Deploy
+
+#### Backend Environment Variables (Render)
+| Variable | Description |
+|----------|-------------|
+| `MONGOURI` | MongoDB Atlas connection string |
+| `JWT_SECRET` | 32+ char random string for JWT signing |
+| `PORT` | Render sets this automatically |
+| `FRONTEND_URL` | Your Vercel frontend URL (e.g., `https://synapse.vercel.app`) |
+| `GOOGLE_EMAIL_USER` | Gmail address for OAuth2 |
+| `GOOGLE_CLIENT_ID` | Google Cloud OAuth2 Client ID |
+| `GOOGLE_CLIENT_SECRET` | Google Cloud OAuth2 Client Secret |
+| `GOOGLE_REFRESH_TOKEN` | OAuth2 refresh token |
+| `GOOGLE_REDIRECT_URI` | OAuth2 redirect URI |
+| `CONTACT_RECEIVER` | Email to receive contact forms |
+
+### Known Issues
+
+- **Windows Build**: `npm run build` may fail on Windows due to AppLocker blocking Rollup's native binary (`@rollup/rollup-win32-x64-msvc`). This is a Windows security policy issue, not a code issue. The build works correctly on Linux/macOS, Vercel, and Render. Use WSL2 or deploy directly to Vercel/Render for production builds.
 
 ### License
 

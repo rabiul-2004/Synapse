@@ -17,10 +17,51 @@ connectToMongo().catch((err) => {
   process.exit(1);
 });
 
-// Security headers
+// CSP nonce generator
+app.use((req, res, next) => {
+  const nonce = Buffer.from(require("crypto").randomBytes(16)).toString("base64");
+  res.locals.nonce = nonce;
+  next();
+});
+
+// Security headers with CSP
 app.use(
   helmet({
-    contentSecurityPolicy: false, // We'll set our own if needed
+    contentSecurityPolicy: {
+      useDefaults: true,
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: [
+          "'self'",
+          (req, res) => `'nonce-${res.locals.nonce}'`,
+          "'strict-dynamic'",
+        ],
+        styleSrc: [
+          "'self'",
+          (req, res) => `'nonce-${res.locals.nonce}'`,
+          "https://fonts.googleapis.com",
+        ],
+        styleSrcElem: [
+          "'self'",
+          (req, res) => `'nonce-${res.locals.nonce}'`,
+          "https://fonts.googleapis.com",
+        ],
+        fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
+        imgSrc: ["'self'", "data:", "https:", "blob:"],
+        connectSrc: [
+          "'self'",
+          process.env.FRONTEND_URL || "http://localhost:5173",
+          "https://fonts.googleapis.com",
+          "https://fonts.gstatic.com",
+        ],
+        frameSrc: ["'none'"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'none'"],
+        upgradeInsecureRequests: process.env.NODE_ENV === "production" ? [] : null,
+      },
+    },
     crossOriginEmbedderPolicy: false,
     hidePoweredBy: true,
     hsts: {
@@ -28,6 +69,11 @@ app.use(
       includeSubDomains: true,
       preload: true,
     },
+    referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+    crossOriginResourcePolicy: { policy: "same-origin" },
+    crossOriginOpenerPolicy: { policy: "same-origin" },
+    dnsPrefetchControl: { allow: false },
+    permittedCrossDomainPolicies: { permittedPolicies: "none" },
   })
 );
 
@@ -81,8 +127,8 @@ process.on("uncaughtException", (error) => {
   process.exit(1);
 });
 
-// Start server only if not running on Vercel
-if (process.env.VERCEL !== "1" && require.main === module) {
+// Start server (Render sets PORT, local dev uses 3000)
+if (require.main === module) {
   const PORT = process.env.PORT || 3000;
   app.listen(PORT, () => {
     console.log(`Backend listening on http://localhost:${PORT}`);

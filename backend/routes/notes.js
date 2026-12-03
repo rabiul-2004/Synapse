@@ -3,8 +3,12 @@ const Notes = require("../models/Notes");
 const fetchUser = require("../middlewares/fetchUser");
 const validateObjectId = require("../middlewares/validateObjectId");
 const { body, validationResult } = require("express-validator");
+const notesRateLimiter = require("../middlewares/notesRateLimiter");
 
 const notesRouter = express.Router();
+
+// Apply rate limiting to all notes routes
+notesRouter.use(fetchUser, notesRateLimiter);
 
 const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
@@ -15,7 +19,7 @@ const handleValidationErrors = (req, res, next) => {
 };
 
 // GET /api/notes/getallnotes - Get all notes for authenticated user (with pagination)
-notesRouter.get("/getallnotes", fetchUser, async (req, res, next) => {
+notesRouter.get("/getallnotes", async (req, res, next) => {
   try {
     const page = Math.max(1, parseInt(req.query.page) || 1);
     const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 10));
@@ -47,7 +51,6 @@ notesRouter.get("/getallnotes", fetchUser, async (req, res, next) => {
 // POST /api/notes/createnote - Create a new note
 notesRouter.post(
   "/createnote",
-  fetchUser,
   [
     body("title")
       .trim()
@@ -86,7 +89,6 @@ notesRouter.post(
 // PUT /api/notes/updatenote/:id - Update a note
 notesRouter.put(
   "/updatenote/:id",
-  fetchUser,
   validateObjectId("id"),
   [
     body("title")
@@ -141,7 +143,6 @@ notesRouter.put(
 // DELETE /api/notes/deletenote/:id - Delete a note
 notesRouter.delete(
   "/deletenote/:id",
-  fetchUser,
   validateObjectId("id"),
   async (req, res, next) => {
     try {
