@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { XMarkIcon } from "@heroicons/react/outline";
+import { XMarkIcon } from "@heroicons/react/24/outline";
 
 const EditNoteModal = ({ isOpen, note, onClose, onUpdate, isLoading }) => {
   const [formData, setFormData] = useState({

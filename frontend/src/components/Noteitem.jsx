@@ -2,7 +2,7 @@ import { useContext, useState } from "react";
 import NoteContext from "../context/notes/NoteContext";
 import EditNoteModal from "./EditNoteModal";
 import { toast } from "react-toastify";
-import { PencilIcon, TrashIcon } from "@heroicons/react/outline";
+import { PencilIcon, TrashIcon } from "@heroicons/react/24/outline";
 
 const Noteitem = ({ note }) => {
   const { editNote, deleteNote } = useContext(NoteContext);
