@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { AnimatePresence } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 
 const EditNoteModal = ({ isOpen, note, onClose, onUpdate, isLoading }) => {
   const [formData, setFormData] = useState({
@@ -7,7 +8,6 @@ const EditNoteModal = ({ isOpen, note, onClose, onUpdate, isLoading }) => {
     description: "",
     tag: "",
   });
-  // const [localLoading, setLocalLoading] = useState(false);
   const modalRef = useRef(null);
   const previousActiveElement = useRef(null);
 
@@ -74,100 +74,132 @@ const EditNoteModal = ({ isOpen, note, onClose, onUpdate, isLoading }) => {
     onUpdate(formData);
   };
 
+  // Inline SVG icons
+  const XMarkIcon = ({ className }) => (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M18 6L6 18M6 6l12 12" />
+    </svg>
+  );
+
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4 animate-fade-in"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div
-        ref={modalRef}
-        className="bg-slate-900 rounded-2xl shadow-2xl w-full max-w-md border border-slate-800 animate-slide-up"
+    <AnimatePresence>
+      <Motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.18 }}
+        className="fixed inset-0 bg-ink/50 flex items-center justify-center z-50 p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
       >
-        <div className="flex items-center justify-between p-6 border-b border-slate-800">
-          <h2 id="modal-title" className="text-xl font-bold text-emerald-400">Edit Note</h2>
-          <button
-            className="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition"
-            onClick={onClose}
-            aria-label="Close modal"
-          >
-            <XMarkIcon className="w-5 h-5" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div>
-            <label htmlFor="edit-title" className="block text-sm font-medium mb-1 text-slate-200">Title</label>
-            <input
-              id="edit-title"
-              type="text"
-              name="title"
-              value={formData.title}
-              onChange={handleChange}
-              placeholder="Title"
-              className="w-full p-3 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
-              required
-              minLength={3}
-              maxLength={100}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="edit-description" className="block text-sm font-medium mb-1 text-slate-200">Description</label>
-            <textarea
-              id="edit-description"
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              placeholder="Description"
-              rows="4"
-              className="w-full p-3 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition resize-none"
-              required
-              minLength={5}
-              maxLength={5000}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="edit-tag" className="block text-sm font-medium mb-1 text-slate-200">Tag</label>
-            <input
-              id="edit-tag"
-              type="text"
-              name="tag"
-              value={formData.tag}
-              onChange={handleChange}
-              placeholder="Tag"
-              className="w-full p-3 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
-              maxLength={30}
-            />
-          </div>
-
-          <div className="flex justify-end space-x-3 pt-2">
+        <Motion.div
+          ref={modalRef}
+          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.95, y: -20 }}
+          transition={{ type: "spring", stiffness: 300, damping: 25 }}
+          className="bg-paper-deep border-ink border-2 shadow-paper w-full max-w-md"
+        >
+          <div className="flex items-center justify-between p-4 border-b border-ink">
+            <h2 id="modal-title" className="text-xl font-heading text-ink">Edit Note</h2>
             <button
-              type="button"
-              className="px-4 py-2 bg-slate-800 text-slate-200 rounded-lg hover:bg-slate-700 transition font-medium"
+              className="p-2 rounded bg-paper border-ink border hover:bg-paper-deep transition-colors"
               onClick={onClose}
-              disabled={isLoading}
+              aria-label="Close modal"
             >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-              disabled={isLoading}
-            >
-              {isLoading ? "Saving..." : "Update"}
+              <XMarkIcon className="w-5 h-5 text-ink-soft hover:text-tomato" />
             </button>
           </div>
-        </form>
-      </div>
-    </div>
+
+          <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
+            <div>
+              <label htmlFor="edit-title" className="text-mono text-xs text-ink-soft uppercase tracking-wide block mb-1.5">
+                Title
+              </label>
+              <div className="input-line">
+                <input
+                  id="edit-title"
+                  type="text"
+                  name="title"
+                  value={formData.title}
+                  onChange={handleChange}
+                  placeholder="Title"
+                  required
+                  minLength={3}
+                  maxLength={100}
+                  className="text-ink placeholder-ink-soft"
+                />
+                <span className="line-draw" aria-hidden="true" />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="edit-description" className="text-mono text-xs text-ink-soft uppercase tracking-wide block mb-1.5">
+                Description
+              </label>
+              <div className="input-line">
+                <textarea
+                  id="edit-description"
+                  name="description"
+                  value={formData.description}
+                  onChange={handleChange}
+                  placeholder="Description"
+                  rows="4"
+                  required
+                  minLength={5}
+                  maxLength={5000}
+                  className="text-ink placeholder-ink-soft resize-none ruled-paper"
+                />
+                <span className="line-draw" aria-hidden="true" />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="edit-tag" className="text-mono text-xs text-ink-soft uppercase tracking-wide block mb-1.5">
+                Tag
+              </label>
+              <div className="input-line">
+                <input
+                  id="edit-tag"
+                  type="text"
+                  name="tag"
+                  value={formData.tag}
+                  onChange={handleChange}
+                  placeholder="Tag"
+                  maxLength={30}
+                  className="text-ink placeholder-ink-soft"
+                />
+                <span className="line-draw" aria-hidden="true" />
+              </div>
+            </div>
+
+            <div className="flex justify-end space-x-3 pt-2">
+              <button
+                type="button"
+                className="btn-paper text-mono py-2 px-4"
+                onClick={onClose}
+                disabled={isLoading}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="btn-paper btn-paper--primary text-mono py-2 px-4"
+                disabled={isLoading}
+              >
+                {isLoading ? "Saving…" : "Update"}
+              </button>
+            </div>
+          </form>
+        </Motion.div>
+      </Motion.div>
+    </AnimatePresence>
   );
 };
 

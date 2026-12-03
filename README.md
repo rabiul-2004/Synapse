@@ -44,7 +44,7 @@ A secure, beautiful notes application — your second brain in the cloud.
 | **Auth** | JWT (HS256), bcryptjs (cost 12) |
 | **Validation** | express-validator 7 |
 | **Security** | Helmet, CORS, Rate Limiting, Input Sanitization, CSP |
-| **Email** | Nodemailer + Gmail OAuth2 |
+| **Email** | Brevo HTTP API |
 | **Deployment** | **Frontend: Vercel** • **Backend: Render** • **Database: MongoDB Atlas** |
 
 ### Folder Structure
@@ -137,11 +137,9 @@ synapse/
 | `JWT_SECRET` | 32+ char random string for JWT signing |
 | `PORT` | Local dev port (default 3000) |
 | `FRONTEND_URL` | Production frontend origin for CORS |
-| `GOOGLE_EMAIL_USER` | Gmail address for OAuth2 |
-| `GOOGLE_CLIENT_ID` | Google Cloud OAuth2 Client ID |
-| `GOOGLE_CLIENT_SECRET` | Google Cloud OAuth2 Client Secret |
-| `GOOGLE_REFRESH_TOKEN` | OAuth2 refresh token |
-| `GOOGLE_REDIRECT_URI` | OAuth2 redirect URI |
+| `BREVO_API_KEY` | Brevo API key from https://app.brevo.com/settings/keys |
+| `BREVO_SENDER_EMAIL` | Verified sender email in Brevo |
+| `BREVO_SENDER_NAME` | Sender name (e.g., "Synapse") |
 | `CONTACT_RECEIVER` | Email to receive contact forms |
 
 #### Frontend
@@ -155,7 +153,7 @@ synapse/
 # Backend
 cd backend
 cp .env.example .env
-# Edit .env with your values
+# Edit .env with your values (including Brevo credentials)
 npm install
 npm run dev
 
@@ -192,11 +190,9 @@ npm run dev
 | `JWT_SECRET` | 32+ char random string for JWT signing |
 | `PORT` | Render sets this automatically |
 | `FRONTEND_URL` | Your Vercel frontend URL (e.g., `https://synapse.vercel.app`) |
-| `GOOGLE_EMAIL_USER` | Gmail address for OAuth2 |
-| `GOOGLE_CLIENT_ID` | Google Cloud OAuth2 Client ID |
-| `GOOGLE_CLIENT_SECRET` | Google Cloud OAuth2 Client Secret |
-| `GOOGLE_REFRESH_TOKEN` | OAuth2 refresh token |
-| `GOOGLE_REDIRECT_URI` | OAuth2 redirect URI |
+| `BREVO_API_KEY` | Brevo API key from https://app.brevo.com/settings/keys |
+| `BREVO_SENDER_EMAIL` | Verified sender email in Brevo |
+| `BREVO_SENDER_NAME` | Sender name (e.g., "Synapse") |
 | `CONTACT_RECEIVER` | Email to receive contact forms |
 
 ### Known Issues

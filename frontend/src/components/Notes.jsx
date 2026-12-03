@@ -54,27 +54,27 @@ const Notes = () => {
     }
 
     return (
-      <nav className="flex items-center justify-center gap-2 mt-6" aria-label="Pagination">
+      <nav className="flex items-center justify-center gap-2 mt-8" aria-label="Pagination">
         <button
           onClick={() => goToPage(page - 1)}
           disabled={page === 1}
-          className="px-3 py-2 text-sm bg-slate-800 border border-slate-700 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-slate-100 disabled:opacity-50 disabled:cursor-not-allowed transition"
+          className="btn-paper text-mono text-sm py-2 px-3 disabled:opacity-40"
           aria-label="Previous page"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M15 19l-7-7 7-7" />
           </svg>
         </button>
         {start > 1 && (
           <>
             <button
               onClick={() => goToPage(1)}
-              className="px-3 py-2 text-sm bg-slate-800 border border-slate-700 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-slate-100 transition"
+              className="btn-paper text-mono text-sm py-2 px-3"
             >
               1
             </button>
             {start > 2 && (
-              <span className="px-2 text-slate-500">...</span>
+              <span className="px-2 text-mono text-ink-soft">…</span>
             )}
           </>
         )}
@@ -82,11 +82,7 @@ const Notes = () => {
           <button
             key={p}
             onClick={() => goToPage(p)}
-            className={`px-3 py-2 text-sm rounded-lg transition ${
-              p === page
-                ? "bg-emerald-600 text-white"
-                : "bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-slate-100"
-            }`}
+            className={`btn-paper text-mono text-sm py-2 px-3 ${p === page ? 'btn-paper--primary' : ''}`}
             aria-label={`Page ${p}`}
             aria-current={p === page ? "page" : undefined}
           >
@@ -96,11 +92,11 @@ const Notes = () => {
         {end < totalPages && (
           <>
             {end < totalPages - 1 && (
-              <span className="px-2 text-slate-500">...</span>
+              <span className="px-2 text-mono text-ink-soft">…</span>
             )}
             <button
               onClick={() => goToPage(totalPages)}
-              className="px-3 py-2 text-sm bg-slate-800 border border-slate-700 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-slate-100 transition"
+              className="btn-paper text-mono text-sm py-2 px-3"
             >
               {totalPages}
             </button>
@@ -109,50 +105,60 @@ const Notes = () => {
         <button
           onClick={() => goToPage(page + 1)}
           disabled={page === totalPages}
-          className="px-3 py-2 text-sm bg-slate-800 border border-slate-700 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-slate-100 disabled:opacity-50 disabled:cursor-not-allowed transition"
+          className="btn-paper text-mono text-sm py-2 px-3 disabled:opacity-40"
           aria-label="Next page"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 5l7 7-7 7" />
           </svg>
         </button>
       </nav>
     );
   };
 
+  // Pencil scribble loading
+  const LoadingPencil = () => (
+    <div className="loading-pencil" aria-busy="true" aria-label="Loading notes">
+      <svg viewBox="0 0 48 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 18L12 6M12 6L20 14M20 14L28 4M28 4L36 16M36 16L44 8" stroke="#1F1D2B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="8" strokeDashoffset="8" className="animate-pencil-scribble"/>
+        <circle cx="44" cy="8" r="3" fill="#E8503A" className="animate-doodle-bob"/>
+      </svg>
+    </div>
+  );
+
   return (
     <div>
-      <div className="mb-6 flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      {/* Search & Filter bar */}
+      <div className="mb-8 flex flex-col sm:flex-row gap-4">
+        <div className="relative flex-1 input-line">
+          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-soft pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           <input
             type="text"
-            placeholder="Search notes..."
+            placeholder="Search notes…"
             value={localSearch}
             onChange={handleSearchChange}
-            className="w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
+            className="w-full pl-10 pr-4 py-3 bg-transparent text-ink placeholder-ink-soft focus:outline-none"
             aria-label="Search notes"
           />
+          <span className="line-draw" aria-hidden="true" />
         </div>
         <div className="flex flex-col sm:flex-row gap-3">
           <select
             value={filterTag}
             onChange={handleFilterChange}
-            className="px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition min-w-[150px]"
+            className="btn-paper text-mono text-sm py-3 px-4 min-w-[150px] appearance-none bg-paper-deep"
             aria-label="Filter by tag"
           >
             {uniqueTags.map((tag) => (
-              <option key={tag} value={tag}>
-                {tag}
-              </option>
+              <option key={tag} value={tag}>{tag}</option>
             ))}
           </select>
           <select
             value={pagination.limit}
             onChange={handleLimitChange}
-            className="px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition min-w-[120px]"
+            className="btn-paper text-mono text-sm py-3 px-4 min-w-[120px] appearance-none bg-paper-deep"
             aria-label="Notes per page"
           >
             <option value={5}>5 per page</option>
@@ -166,16 +172,12 @@ const Notes = () => {
       {isLoading ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading notes">
           {[...Array(6)].map((_, i) => (
-            <div key={i} className="rounded-2xl bg-slate-800 border border-slate-700 p-5 animate-pulse">
-              <div className="h-5 bg-slate-700 rounded w-3/4 mb-3" />
-              <div className="h-4 bg-slate-700 rounded w-full mb-2" />
-              <div className="h-4 bg-slate-700 rounded w-2/3" />
-            </div>
+            <div key={i} className="h-56 bg-paper-deep border-ink border-2 shadow-paper animate-pulse" />
           ))}
         </div>
       ) : filteredNotes.length !== 0 ? (
         <>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" role="list" aria-label="Notes">
+          <div className="stagger-notes grid gap-6 sm:grid-cols-2 lg:grid-cols-3" role="list" aria-label="Notes">
             {filteredNotes.map((item) => (
               <Noteitem key={item._id} note={item} />
             ))}
@@ -183,11 +185,26 @@ const Notes = () => {
           {renderPagination()}
         </>
       ) : (
-        <p className="text-slate-500 col-span-full text-center py-12">
-          {allnotes.length === 0
-            ? "No notes yet. Create your first note above!"
-            : "No notes match your search or filter"}
-        </p>
+        <div className="text-center py-16">
+          {/* Empty state doodle */}
+          <div className="empty-doodle mx-auto mb-6 animate-doodle-draw" aria-hidden="true">
+            <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="20" y="40" width="120" height="100" rx="4" stroke="#1F1D2B" strokeWidth="2.5" strokeDasharray="280" strokeDashoffset="280" className="animate-doodle-draw"/>
+              <path d="M40 70h80M40 90h60M40 110h40" stroke="#1F1D2B" strokeWidth="2" strokeLinecap="round" strokeDasharray="100" strokeDashoffset="100" className="animate-doodle-draw" style={{animationDelay: "0.5s"}}/>
+              <circle cx="100" cy="30" r="6" fill="#E8503A" className="animate-doodle-bob"/>
+            </svg>
+          </div>
+          <p className="text-heading text-2xl text-ink mb-2">
+            {allnotes.length === 0
+              ? "No notes yet"
+              : "Nothing matches"}
+          </p>
+          <p className="text-ink-soft max-w-md mx-auto">
+            {allnotes.length === 0
+              ? "Create your first note above — it'll appear right here."
+              : "Try a different search or filter."}
+          </p>
+        </div>
       )}
     </div>
   );

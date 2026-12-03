@@ -39,74 +39,106 @@ const Contact = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center px-4 py-12 text-slate-100">
-      <div className="bg-slate-900 shadow-2xl rounded-2xl p-10 max-w-xl w-full border border-slate-800">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-500/20 mb-6 mx-auto">
-            <svg className="w-8 h-8 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h4M8 12l2 2m0 0l2-2m-2-2v8" />
-            </svg>
+    <div className="min-h-screen bg-paper paper-grain flex items-center justify-center px-6 py-16">
+      <div className="w-full max-w-xl">
+        {/* Taped down form sheet */}
+        <div className="relative bg-paper-deep border-ink border-2 shadow-paper p-6 sm:p-8 animate-form-slide">
+          {/* Washi tape on top */}
+          <div className="washi-tape" style={{ backgroundColor: "var(--color-tomato)" }} />
+
+          {/* Header */}
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-paper border-ink border-2 shadow-paper-sm mb-6 transform -rotate-2">
+              <svg className="w-8 h-8 text-tomato" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M8 12h4M8 12l2 2m0 0l2-2m-2-2v8" />
+              </svg>
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-heading text-ink mb-2 highlight-swipe">
+              Contact <span className="text-tomato">Us</span>
+            </h1>
+            <p className="text-ink-soft">Have questions or suggestions? Send a note and we'll get back to you.</p>
           </div>
-          <h1 className="text-3xl font-extrabold text-emerald-400 mb-2">Contact <span className="text-teal-400">Us</span></h1>
-          <p className="text-slate-400">Have questions or suggestions? Send us a message and we'll get back to you shortly.</p>
+
+          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+            {/* Name */}
+            <div>
+              <label htmlFor="name" className="text-mono text-xs text-ink-soft uppercase tracking-wide block mb-1.5">
+                Name
+              </label>
+              <div className="input-line">
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="Your Name"
+                  required
+                  minLength={3}
+                  maxLength={100}
+                  className="text-ink placeholder-ink-soft"
+                />
+                <span className="line-draw" aria-hidden="true" />
+              </div>
+            </div>
+
+            {/* Email */}
+            <div>
+              <label htmlFor="email" className="text-mono text-xs text-ink-soft uppercase tracking-wide block mb-1.5">
+                Email
+              </label>
+              <div className="input-line">
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="Your Email"
+                  required
+                  className="text-ink placeholder-ink-soft"
+                />
+                <span className="line-draw" aria-hidden="true" />
+              </div>
+            </div>
+
+            {/* Message */}
+            <div>
+              <label htmlFor="message" className="text-mono text-xs text-ink-soft uppercase tracking-wide block mb-1.5">
+                Message
+              </label>
+              <div className="input-line">
+                <textarea
+                  id="message"
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
+                  placeholder="Your Message"
+                  rows="5"
+                  required
+                  minLength={10}
+                  maxLength={5000}
+                  className="text-ink placeholder-ink-soft resize-none ruled-paper"
+                />
+                <span className="line-draw" aria-hidden="true" />
+              </div>
+            </div>
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="btn-paper btn-paper--primary w-full py-3 text-mono"
+            >
+              {isLoading ? "Sending…" : "Send Message"}
+            </button>
+          </form>
+
+          {/* Hand-drawn annotation */}
+          <p className="text-center text-mono text-xs text-ink-soft mt-6 opacity-50">
+            "We read every note."
+          </p>
         </div>
-
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Name */}
-          <div>
-            <label className="block text-slate-300 font-medium mb-2">Name</label>
-            <input
-              type="text"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              placeholder="Your Name"
-              className="w-full p-3 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
-              required
-              minLength={3}
-              maxLength={100}
-            />
-          </div>
-
-          {/* Email */}
-          <div>
-            <label className="block text-slate-300 font-medium mb-2">Email</label>
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="Your Email"
-              className="w-full p-3 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
-              required
-            />
-          </div>
-
-          {/* Message */}
-          <div>
-            <label className="block text-slate-300 font-medium mb-2">Message</label>
-            <textarea
-              name="message"
-              value={formData.message}
-              onChange={handleChange}
-              placeholder="Your Message"
-              rows="5"
-              className="w-full p-3 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition resize-none"
-              required
-              minLength={10}
-              maxLength={5000}
-            />
-          </div>
-
-          {/* Submit Button */}
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-semibold shadow-md transition-all hover:shadow-lg hover:shadow-emerald-500/25 disabled:opacity-50 disabled:cursor-not-allowed focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-slate-900"
-          >
-            {isLoading ? "Sending..." : "Send Message"}
-          </button>
-        </form>
       </div>
     </div>
   );
