@@ -1,8 +1,15 @@
 const jwt = require("jsonwebtoken");
-require("dotenv").config();
 
 const fetchUser = (req, res, next) => {
-  const token = req.header("auth-token");
+  const authHeader = req.header("Authorization");
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({
+      success: false,
+      error: "Please authenticate using a valid token",
+    });
+  }
+
+  const token = authHeader.replace("Bearer ", "");
   if (!token) {
     return res.status(401).json({
       success: false,
@@ -12,9 +19,15 @@ const fetchUser = (req, res, next) => {
 
   try {
     const data = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = data;
+    req.user = data.userId;
     next();
   } catch (error) {
+    if (error.name === "TokenExpiredError") {
+      return res.status(401).json({
+        success: false,
+        error: "Token expired, please log in again",
+      });
+    }
     return res.status(401).json({
       success: false,
       error: "Please authenticate using a valid token",

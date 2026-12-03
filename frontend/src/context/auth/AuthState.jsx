@@ -1,14 +1,16 @@
 import AuthContext from "./AuthContext";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 
 const AuthState = (props) => {
   const [isAuthenticated, setIsAuthenticated] = useState(
     !!localStorage.getItem("token")
   );
 
-  const dologin = async (account) => {
+  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+
+  const dologin = useCallback(async (account) => {
     try {
-      const response = await fetch("http://localhost:3000/api/user/login", {
+      const response = await fetch(`${API_URL}/api/user/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(account),
@@ -23,18 +25,17 @@ const AuthState = (props) => {
       } else {
         return { success: false, error: result.error };
       }
-    } catch (error) {
+    } catch {
       return {
         success: false,
         error: "Something went wrong. Try again.",
-        bhul: error,
       };
     }
-  };
+  }, [API_URL]);
 
-  const dosignup = async (account) => {
+  const dosignup = useCallback(async (account) => {
     try {
-      const response = await fetch("http://localhost:3000/api/user/signup", {
+      const response = await fetch(`${API_URL}/api/user/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(account),
@@ -49,39 +50,41 @@ const AuthState = (props) => {
       } else {
         return { success: false, error: result.error };
       }
-    } catch (error) {
+    } catch {
       return {
         success: false,
         error: "Something went wrong. Try again.",
-        bhul: error,
       };
     }
-  };
+  }, [API_URL]);
 
-  const dologout = () => {
+  const dologout = useCallback(() => {
     localStorage.removeItem("token");
     setIsAuthenticated(false);
-  };
+  }, []);
 
-  const getuser = async () => {
+  const getuser = useCallback(async () => {
     try {
       const token = localStorage.getItem("token");
       if (!token) return null;
 
-      const response = await fetch("http://localhost:3000/api/user/getuser", {
-        method: "POST",
+      const response = await fetch(`${API_URL}/api/user/getuser`, {
+        method: "GET",
         headers: {
           "Content-Type": "application/json",
-          "auth-token": token,
+          Authorization: `Bearer ${token}`,
         },
       });
 
       const result = await response.json();
-      return result.userdata?.name || null;
-    } catch (error) {
-      return error;
+      if (result.success && result.userdata) {
+        return result.userdata.name;
+      }
+      return null;
+    } catch {
+      return null;
     }
-  };
+  }, [API_URL]);
 
   return (
     <AuthContext.Provider

@@ -1,4 +1,3 @@
-import "./App.css";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { ToastContainer, Flip } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -19,23 +18,27 @@ function App() {
         <NoteState>
           <Router>
             <Navbar />
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<Signup />} />
-            </Routes>
+            <main id="main-content" className="page-enter-active">
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/signup" element={<Signup />} />
+              </Routes>
+            </main>
             <ToastContainer
               position="top-center"
-              autoClose={1500}
+              autoClose={2000}
               hideProgressBar={false}
               newestOnTop={true}
               closeOnClick={true}
               rtl={false}
-              draggable
+              draggable={true}
               theme="dark"
               transition={Flip}
+              toastClassName="rounded-xl shadow-2xl"
+              bodyClassName="text-sm"
             />
           </Router>
         </NoteState>

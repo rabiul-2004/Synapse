@@ -1,173 +1,174 @@
-# 📝 Notes App (MERN)
+# Synapse
 
-A simple and secure **Notes Management Application** built with **MERN stack** (MongoDB, Express, React, Node.js).  
-Users can **sign up, log in, create, edit, delete, and view notes**.  
-Authentication is powered by **JWT** and passwords are securely hashed with **bcrypt**.
+A secure, beautiful notes application — your second brain in the cloud.
 
----
+## Architecture
 
-## 🚀 Features
-
-- 🔐 **User Authentication** (Signup / Login / Logout)
-- 🛡️ **Password Hashing** with bcrypt
-- 📄 **CRUD Notes** (Create, Read, Update, Delete)
-- 🎭 **Context API** for state management (Auth & Notes)
-- 🌐 **RESTful APIs** (Express + MongoDB)
-- 🍪 **JWT-based authentication**
-- 🎉 **React-Toastify** notifications
-- 📱 Responsive frontend (React + React Router)
-- 📬 **Contact Form**: Users can send messages via a contact form
-  - Messages are stored in MongoDB
-  - Admin receives email notifications
-  - Users receive confirmation emails
-
----
-
-## 🛠️ Tech Stack
-
-**Frontend:**
-
-- React.js (Vite or CRA)
-- React Router DOM
-- React Toastify
-- Context API
-
-**Backend:**
-
-- Node.js
-- Express.js
-- MongoDB + Mongoose
-- JWT (jsonwebtoken)
-- bcryptjs
-- express-validator
-- nodemailer (with Gmail OAuth2)
-- googleapis (OAuth2 for Gmail)
-
----
-
-## 📂 Project Structure
-
-```txt
-/backend
- ├── models/
- │   └── User.js
- │   └── Messages.js
- ├── routes/
- │   └── userRouter.js
- │   └── notesRouter.js
- │   └── messageRouter.js
- ├── middlewares/
- │   └── fetchUser.js
- ├── controllers/
- |   └── messageController.js
- ├── services/
- |   └── mailService.js
- ├── db.js
- ├── index.js
- └── .env
-
-/frontend
- ├── src/
- │   ├── components/
- │   ├── context/
- │   │   ├── auth/
- │   │   │   └── AuthState.jsx
- │   │   ├── notes/
- │   │   │   └── NoteState.jsx
- │   ├── App.jsx
- │   └── main.jsx
- |
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        VERCEL EDGE NETWORK                       │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+         ┌────────────────────┼────────────────────┐
+         ▼                    ▼                    ▼
+┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
+│   Frontend      │  │   Backend       │  │   Database      │
+│   (Vercel)      │  │   (Vercel      │  │   (MongoDB      │
+│   Static + SSR  │  │   Functions)    │  │   Atlas)        │
+└────────┬────────┘  └────────┬────────┘  └────────┬────────┘
+         │                    │                    │
+         │   HTTPS + CORS     │   Mongoose         │
+         │◄───────────────────►│◄──────────────────►│
+         │                    │                    │
+         │   JWT in           │                    │
+         │   Authorization    │                    │
+         │   Header           │                    │
+         │                    │                    │
 ```
 
----
+### Stack
 
-## ⚙️ Installation & Setup
+| Layer | Technology |
+|-------|------------|
+| **Frontend** | React 18, Vite, Tailwind CSS v4, React Router v6 |
+| **Backend** | Node.js 18+, Express 4, Mongoose 8 |
+| **Database** | MongoDB Atlas |
+| **Auth** | JWT (HS256), bcryptjs (cost 12) |
+| **Validation** | express-validator 7 |
+| **Security** | Helmet, CORS, Rate Limiting, Input Sanitization |
+| **Email** | Nodemailer + Gmail OAuth2 |
+| **Deployment** | Vercel (Frontend + Backend as Serverless Functions) |
 
-### 1️⃣ Clone Repo
+### Folder Structure
+
+```
+synapse/
+├── backend/
+│   ├── controllers/       # Request handlers
+│   ├── middlewares/       # Auth, validation, error handling
+│   ├── models/            # Mongoose schemas (User, Notes, Messages)
+│   ├── routes/            # API route definitions
+│   ├── services/          # Business logic (email)
+│   ├── db.js              # MongoDB connection (cached)
+│   ├── index.js           # Express app (exported for serverless)
+│   ├── vercel.json        # Vercel serverless config
+│   ├── package.json
+│   └── .env.example
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/    # React components
+│   │   ├── context/       # React Context (Auth, Notes)
+│   │   ├── App.jsx        # Root component + routing
+│   │   ├── main.jsx       # Entry point
+│   │   └── index.css      # Design system + animations
+│   ├── public/
+│   ├── index.html
+│   ├── vercel.json        # Vercel SPA config
+│   ├── package.json
+│   └── .env.example
+│
+└── README.md
+```
+
+### Request / Auth Flow
+
+```
+1. User visits frontend (Vercel static)
+2. Frontend checks localStorage for JWT
+3. If token exists → validate via GET /api/user/getuser
+4. User signs up → POST /api/user/signup → returns JWT
+5. User logs in → POST /api/user/login → returns JWT
+6. Authenticated requests include: Authorization: Bearer <token>
+7. Backend fetchUser middleware verifies JWT, sets req.user
+8. Notes CRUD operations scoped to req.user (authorization)
+9. Logout → delete token from localStorage
+```
+
+### API Endpoints
+
+#### Auth (`/api/user`)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/signup` | Register new user |
+| POST | `/login` | Login existing user |
+| GET | `/getuser` | Get current user (protected) |
+
+#### Notes (`/api/notes`)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/getallnotes` | Get paginated notes (protected) |
+| POST | `/createnote` | Create note (protected) |
+| PUT | `/updatenote/:id` | Update note (protected, owner only) |
+| DELETE | `/deletenote/:id` | Delete note (protected, owner only) |
+
+#### Contact (`/api/message`)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/` | Send contact message |
+
+### Security Features
+
+- **Passwords**: bcrypt with cost factor 12
+- **JWT**: HS256, 7-day expiry, sent in `Authorization: Bearer` header
+- **Authorization**: Every note operation verifies ownership (`note.user === req.user`)
+- **Input Validation**: express-validator on all endpoints, whitelist fields only
+- **NoSQL Injection**: Mongoose sanitizeFilter + ObjectId validation middleware
+- **XSS Protection**: Input sanitization middleware + CSP-ready
+- **Rate Limiting**: 20 req/15min on auth routes
+- **CORS**: Restricted to `FRONTEND_URL` origin
+- **Headers**: Helmet with HSTS, no `X-Powered-By`
+- **Body Limits**: 10kb JSON/urlencoded
+- **Error Handling**: Centralized, no stack traces leaked
+
+### Environment Variables
+
+#### Backend
+| Variable | Description |
+|----------|-------------|
+| `MONGOURI` | MongoDB Atlas connection string |
+| `JWT_SECRET` | 32+ char random string for JWT signing |
+| `PORT` | Local dev port (default 3000) |
+| `FRONTEND_URL` | Production frontend origin for CORS |
+| `GOOGLE_EMAIL_USER` | Gmail address for OAuth2 |
+| `GOOGLE_CLIENT_ID` | Google Cloud OAuth2 Client ID |
+| `GOOGLE_CLIENT_SECRET` | Google Cloud OAuth2 Client Secret |
+| `GOOGLE_REFRESH_TOKEN` | OAuth2 refresh token |
+| `GOOGLE_REDIRECT_URI` | OAuth2 redirect URI |
+| `CONTACT_RECEIVER` | Email to receive contact forms |
+
+#### Frontend
+| Variable | Description |
+|----------|-------------|
+| `VITE_API_URL` | Backend API base URL |
+
+### Local Development
 
 ```bash
-git clone https://github.com/your-username/notes-app.git
-cd notes-app
-```
-
-### 2️⃣ Backend Setup
-
-Create a `.env` file in `/backend`:
-
-```env
-MONGO_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/notes
-JWT_SECRET=yourSuperSecretKey
-PORT=3000
-
-GOOGLE_EMAIL_USER=your-email@gmail.com
-GOOGLE_CLIENT_ID=your-google-client-id
-GOOGLE_CLIENT_SECRET=your-google-client-secret
-GOOGLE_REFRESH_TOKEN=your-google-refresh-token
-GOOGLE_REDIRECT_URI=your-google-redirect-url
-CONTACT_RECEIVER=your-email@gmail.com
-```
-
-Start backend:
-
-```bash
+# Backend
 cd backend
+cp .env.example .env
+# Edit .env with your values
 npm install
-nodemon index
-```
+npm run dev
 
-### 3️⃣ Frontend Setup
-
-```bash
+# Frontend (separate terminal)
 cd frontend
+cp .env.example .env
+# Edit .env with VITE_API_URL=http://localhost:3000
 npm install
 npm run dev
 ```
 
----
+### Deployment to Vercel
 
-## 📌 API Endpoints
+1. Push to GitHub
+2. Import repo in Vercel (twice: once for frontend, once for backend)
+3. Configure environment variables in Vercel dashboard for each project
+4. Frontend: Set `VITE_API_URL` to backend Vercel URL
+5. Backend: Set all required env vars, `FRONTEND_URL` to frontend Vercel URL
+6. Deploy
 
-### 🔐 Auth Routes
+### License
 
-| Method | Endpoint            | Description                  |
-| ------ | ------------------- | ---------------------------- |
-| POST   | `/api/user/signup`  | Register new user            |
-| POST   | `/api/user/login`   | Login existing user          |
-| POST   | `/api/user/getuser` | Get user details (protected) |
-
-### 📝 Notes Routes
-
-| Method | Endpoint                    | Description        |
-| ------ | --------------------------- | ------------------ |
-| GET    | `/api/notes/getallnotes`    | Get all user notes |
-| POST   | `/api/notes/createnote`     | Create a new note  |
-| PUT    | `/api/notes/updatenote/:id` | Update a note      |
-| DELETE | `/api/notes/deletenote/:id` | Delete a note      |
-
-### 📝 Contact Routes
-
-| Method | Endpoint       | Description            |
-| ------ | -------------- | ---------------------- |
-| POST   | `/api/message` | Send a contact message |
-
----
-
-## 🛡️ Security
-
-- Passwords are **hashed** before storing in DB
-- **JWT** is used for authentication
-- Protected routes require a valid `auth-token` in headers
-
----
-
-## 📧 Contact Form (Email Setup)
-
-This app uses Gmail with OAuth2.
-To enable email notifications:
-
-1. Create a project in Google Cloud Console
-2. Enable Gmail API
-3. Generate OAuth 2.0 credentials (Client ID, Secret, Refresh Token)
-4. Add values to `.env` as shown above
-
-Both admin and users will receive styled HTML emails when the form is submitted.
+ISC
