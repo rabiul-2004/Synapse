@@ -146,17 +146,17 @@ const Noteitem = ({ note }) => {
         {/* Footer: pinned to bottom, no extra transform, equal padding */}
         <div className="note-card-footer flex items-center justify-between mt-auto pt-3 border-t border-ink px-4 pb-4 mx-[-2px] mb-[-2px] border-b-0 border-r-0 border-l-0">
           {/* Date on left */}
-          <span className="text-mono text-xs text-ink-soft leading-none whitespace-nowrap truncate max-w-[40%]">{formatDate(note.createdAt)}</span>
+          <span className="text-mono text-xs text-ink-soft leading-none whitespace-nowrap truncate max-w-[35%]">{formatDate(note.createdAt)}</span>
 
-          {/* Tag in middle */}
-          <div className="flex items-center gap-2 flex-1 justify-center">
-            <span className={getTagClasses(note.tag)}>
+          {/* Tag in middle - constrained width with gaps */}
+          <div className="flex items-center gap-2 flex-1 justify-center min-w-0">
+            <span className={`tag-chip ${getTagClasses(note.tag).includes('flex-wrap') ? 'flex-wrap' : ''} max-w-[10rem] flex-shrink-0`}>
               {formatTag(note.tag)}
             </span>
           </div>
 
           {/* Actions on right: icon buttons */}
-          <div className="note-footer-actions flex items-center gap-2 ml-auto">
+          <div className="note-footer-actions flex items-center gap-3 ml-auto">
             <button
               className="btn-paper btn-icon bg-paper border-ink border hover:bg-paper-deep transition-colors disabled:opacity-40"
               title="Edit Note"
