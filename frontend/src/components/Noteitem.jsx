@@ -3,6 +3,36 @@ import NoteContext from "../context/notes/NoteContext";
 import EditNoteModal from "./EditNoteModal";
 import { toast } from "react-toastify";
 
+const MAX_TAG_TOTAL = 21;
+const MAX_TAG_LINE = 11;
+
+function formatTag(tag) {
+  if (!tag) return '';
+  
+  const words = tag.split(' ');
+  const shouldWrap = words.length > 1 || words.some(w => w.length > 10);
+  const displayTag = tag.length > 21 ? tag.slice(0, 21) + '…' : tag;
+  
+  if (!shouldWrap) {
+    return displayTag;
+  }
+  
+  return words.map((word) => {
+    if (word.length > 10) {
+      // Break long word into chunks of 11 chars
+      const chunks = word.match(new RegExp(`.{1,${11}}`, 'g')) || [word];
+      return chunks.join(' ');
+    }
+    return word;
+  }).join(' ');
+}
+
+function getTagClasses(tag) {
+  const words = tag.split(' ');
+  const shouldWrap = words.length > 1 || words.some(w => w.length > 10);
+  return `tag-chip ${shouldWrap ? 'flex-wrap' : ''} max-w-[12rem]`;
+}
+
 const Noteitem = ({ note }) => {
   const { editNote, deleteNote } = useContext(NoteContext);
 
@@ -118,9 +148,15 @@ const Noteitem = ({ note }) => {
           {/* Date on left */}
           <span className="text-mono text-xs text-ink-soft leading-none whitespace-nowrap truncate max-w-[40%]">{formatDate(note.createdAt)}</span>
 
-          {/* Actions on right: tag chip + icon buttons */}
-          <div className="note-footer-actions flex items-center gap-2 flex-wrap ml-auto">
-            <span className="tag-chip truncate max-w-[8rem]">{note.tag}</span>
+          {/* Tag in middle */}
+          <div className="flex items-center gap-2 flex-1 justify-center">
+            <span className={getTagClasses(note.tag)}>
+              {formatTag(note.tag)}
+            </span>
+          </div>
+
+          {/* Actions on right: icon buttons */}
+          <div className="note-footer-actions flex items-center gap-2 ml-auto">
             <button
               className="btn-paper btn-icon bg-paper border-ink border hover:bg-paper-deep transition-colors disabled:opacity-40"
               title="Edit Note"

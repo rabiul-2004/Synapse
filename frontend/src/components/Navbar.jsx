@@ -73,7 +73,7 @@ const Navbar = () => {
           </ul>
 
           {/* Auth Buttons */}
-          <div className="flex items-center space-x-3 ml-4 border-l border-ink pl-4">
+          <div className="flex items-center space-x-3 ml-4">
             {isAuthenticated ? (
               <button
                 onClick={handleLogout}

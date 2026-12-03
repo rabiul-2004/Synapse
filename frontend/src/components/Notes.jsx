@@ -131,7 +131,7 @@ const Notes = () => {
       {/* Search & Filter bar */}
       <div className="mb-8 flex flex-col sm:flex-row gap-4">
         <div className="relative flex-1 input-line">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-soft pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-soft pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           <input
@@ -139,7 +139,7 @@ const Notes = () => {
             placeholder="Search notes…"
             value={localSearch}
             onChange={handleSearchChange}
-            className="w-full pl-14 pr-4 py-3 bg-transparent text-ink placeholder-ink-soft focus:outline-none"
+            className="w-full pl-4 pr-14 py-3 bg-transparent text-ink placeholder-ink-soft focus:outline-none"
             aria-label="Search notes"
           />
           <span className="line-draw" aria-hidden="true" />
