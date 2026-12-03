@@ -531,19 +531,27 @@ a {
 }
 
 /* Button press - moves into shadow */
+/* Base button: single element, hard shadow, no stuck transforms */
 .btn-paper {
   position: relative;
   border: 2px solid var(--color-ink);
   background: var(--color-paper);
   color: var(--color-ink);
-  padding: 0.7rem 1.5rem;
+  padding: 0.5rem 1rem;
   font-family: var(--font-body);
   font-weight: 500;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-paper);
   cursor: pointer;
-  transition: box-shadow var(--duration-fast), transform var(--duration-fast);
+  transition: box-shadow var(--duration-fast), transform var(--duration-fast), background var(--duration-fast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  text-decoration: none;
+  white-space: nowrap;
 }
 .btn-paper:hover {
   background: var(--color-paper-deep);
@@ -559,24 +567,97 @@ a {
 .btn-paper:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: var(--shadow-paper);
 }
+
+/* Variants - single element, hard shadow matching bg color */
 .btn-paper--primary {
   background: var(--color-cobalt);
   border-color: var(--color-cobalt);
   color: white;
   box-shadow: 4px 4px 0 var(--color-cobalt);
 }
+.btn-paper--primary:hover {
+  background: #2548b8;
+}
 .btn-paper--primary:active:not(:disabled) {
+  transform: translateY(4px);
   box-shadow: 0 0 0 var(--color-cobalt);
 }
+.btn-paper--primary:disabled {
+  transform: none;
+  box-shadow: 4px 4px 0 var(--color-cobalt);
+}
+
 .btn-paper--danger {
   background: var(--color-tomato);
   border-color: var(--color-tomato);
   color: white;
   box-shadow: 4px 4px 0 var(--color-tomato);
 }
+.btn-paper--danger:hover {
+  background: #d04030;
+}
 .btn-paper--danger:active:not(:disabled) {
+  transform: translateY(4px);
   box-shadow: 0 0 0 var(--color-tomato);
+}
+.btn-paper--danger:disabled {
+  transform: none;
+  box-shadow: 4px 4px 0 var(--color-tomato);
+}
+
+/* Size variants */
+.btn-paper-sm {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+  gap: 0.25rem;
+}
+.btn-paper-lg {
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  gap: 0.5rem;
+}
+
+/* Square icon button (for edit/delete in note cards) */
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+}
+.btn-icon svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+/* Tag chip matching button height */
+.tag-chip {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: rgba(31, 29, 43, 0.08);
+  color: var(--color-ink);
+  font-weight: 500;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+/* Note card footer action group */
+.note-footer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 /* Modal overlay */

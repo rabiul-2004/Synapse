@@ -182,7 +182,7 @@ const EditNoteModal = ({ isOpen, note, onClose, onUpdate, isLoading }) => {
             <div className="flex justify-end space-x-3 pt-2">
               <button
                 type="button"
-                className="btn-paper text-mono py-2 px-4"
+                className="btn-paper text-mono btn-paper-sm"
                 onClick={onClose}
                 disabled={isLoading}
               >
@@ -190,7 +190,7 @@ const EditNoteModal = ({ isOpen, note, onClose, onUpdate, isLoading }) => {
               </button>
               <button
                 type="submit"
-                className="btn-paper btn-paper--primary text-mono py-2 px-4"
+                className="btn-paper btn-paper--primary text-mono btn-paper-sm"
                 disabled={isLoading}
               >
                 {isLoading ? "Saving…" : "Update"}

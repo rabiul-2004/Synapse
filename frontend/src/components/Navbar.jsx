@@ -77,7 +77,7 @@ const Navbar = () => {
             {isAuthenticated ? (
               <button
                 onClick={handleLogout}
-                className="btn-paper btn-paper--danger text-mono text-sm"
+                className="btn-paper btn-paper--danger text-mono text-sm h-9"
               >
                 Logout
               </button>
@@ -86,14 +86,14 @@ const Navbar = () => {
                 <Link
                   to="/login"
                   onClick={closeMobileMenu}
-                  className="btn-paper text-mono text-sm"
+                  className="btn-paper text-mono text-sm h-9"
                 >
                   Login
                 </Link>
                 <Link
                   to="/signup"
                   onClick={closeMobileMenu}
-                  className="btn-paper btn-paper--primary text-mono text-sm"
+                  className="btn-paper btn-paper--primary text-mono text-sm h-9"
                 >
                   Signup
                 </Link>
@@ -160,7 +160,7 @@ const Navbar = () => {
             {isAuthenticated ? (
               <button
                 onClick={handleLogout}
-                className="btn-paper btn-paper--danger text-mono text-center"
+                className="btn-paper btn-paper--danger text-mono text-center w-full"
               >
                 Logout
               </button>
@@ -169,14 +169,14 @@ const Navbar = () => {
                 <Link
                   to="/login"
                   onClick={closeMobileMenu}
-                  className="btn-paper text-mono text-center block"
+                  className="btn-paper text-mono text-center block w-full"
                 >
                   Login
                 </Link>
                 <Link
                   to="/signup"
                   onClick={closeMobileMenu}
-                  className="btn-paper btn-paper--primary text-mono text-center block"
+                  className="btn-paper btn-paper--primary text-mono text-center block w-full"
                 >
                   Signup
                 </Link>

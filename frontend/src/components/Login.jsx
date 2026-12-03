@@ -123,7 +123,7 @@ const Login = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className="btn-paper btn-paper--primary w-full py-3 text-mono"
+              className="btn-paper btn-paper--primary w-full btn-paper-lg text-mono"
             >
               {isLoading ? "Signing in…" : "Sign in"}
             </button>

@@ -122,7 +122,7 @@ const AddNote = () => {
           <button
             type="submit"
             disabled={!isValid || isLoading}
-            className="btn-paper btn-paper--primary w-full py-3 text-mono"
+            className="btn-paper btn-paper--primary w-full btn-paper-lg text-mono"
           >
             {isLoading ? (
               <span className="flex items-center justify-center gap-2">

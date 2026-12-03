@@ -58,7 +58,7 @@ const Notes = () => {
         <button
           onClick={() => goToPage(page - 1)}
           disabled={page === 1}
-          className="btn-paper text-mono text-sm py-2 px-3 disabled:opacity-40"
+          className="btn-paper btn-paper-sm text-mono disabled:opacity-40"
           aria-label="Previous page"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -69,7 +69,7 @@ const Notes = () => {
           <>
             <button
               onClick={() => goToPage(1)}
-              className="btn-paper text-mono text-sm py-2 px-3"
+              className="btn-paper btn-paper-sm text-mono"
             >
               1
             </button>
@@ -82,7 +82,7 @@ const Notes = () => {
           <button
             key={p}
             onClick={() => goToPage(p)}
-            className={`btn-paper text-mono text-sm py-2 px-3 ${p === page ? 'btn-paper--primary' : ''}`}
+            className={`btn-paper btn-paper-sm text-mono ${p === page ? 'btn-paper--primary' : ''}`}
             aria-label={`Page ${p}`}
             aria-current={p === page ? "page" : undefined}
           >
@@ -96,7 +96,7 @@ const Notes = () => {
             )}
             <button
               onClick={() => goToPage(totalPages)}
-              className="btn-paper text-mono text-sm py-2 px-3"
+              className="btn-paper btn-paper-sm text-mono"
             >
               {totalPages}
             </button>
@@ -105,7 +105,7 @@ const Notes = () => {
         <button
           onClick={() => goToPage(page + 1)}
           disabled={page === totalPages}
-          className="btn-paper text-mono text-sm py-2 px-3 disabled:opacity-40"
+          className="btn-paper btn-paper-sm text-mono disabled:opacity-40"
           aria-label="Next page"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -139,7 +139,7 @@ const Notes = () => {
             placeholder="Search notes…"
             value={localSearch}
             onChange={handleSearchChange}
-            className="w-full pl-12 pr-4 py-3 bg-transparent text-ink placeholder-ink-soft focus:outline-none"
+            className="w-full pl-14 pr-4 py-3 bg-transparent text-ink placeholder-ink-soft focus:outline-none"
             aria-label="Search notes"
           />
           <span className="line-draw" aria-hidden="true" />
