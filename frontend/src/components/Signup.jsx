@@ -1,6 +1,6 @@
 import { useState, useContext } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { EyeIcon, EyeOffIcon } from "@heroicons/react/24/outline";
+import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
 import AuthContext from "../context/auth/AuthContext";
 import { toast } from "react-toastify";
 
@@ -101,7 +101,7 @@ const Signup = () => {
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? (
-                  <EyeOffIcon className="w-5 h-5" />
+                  <EyeSlashIcon className="w-5 h-5" />
                 ) : (
                   <EyeIcon className="w-5 h-5" />
                 )}
