@@ -4,33 +4,49 @@ import EditNoteModal from "./EditNoteModal";
 import { toast } from "react-toastify";
 
 const MAX_TAG_TOTAL = 21;
-const MAX_TAG_LINE = 11;
 
+// Shorten very long tags. Anything that still doesn't fit is cut with an
+// ellipsis by CSS (.note-tag), and the full text is available via title="".
 function formatTag(tag) {
-  if (!tag) return '';
-  
-  const words = tag.split(' ');
-  const shouldWrap = words.length > 1 || words.some(w => w.length > 10);
-  const displayTag = tag.length > 21 ? tag.slice(0, 21) + '…' : tag;
-  
-  if (!shouldWrap) {
-    return displayTag;
-  }
-  
-  return words.map((word) => {
-    if (word.length > 10) {
-      const chunks = word.match(new RegExp(`.{1,${11}}`, 'g')) || [word];
-      return chunks.join(' ');
-    }
-    return word;
-  }).join(' ');
+  if (!tag) return "";
+  return tag.length > MAX_TAG_TOTAL ? tag.slice(0, MAX_TAG_TOTAL) + "…" : tag;
 }
 
-function getTagClasses(tag) {
-  const words = tag.split(' ');
-  const shouldWrap = words.length > 1 || words.some(w => w.length > 10);
-  return `tag-chip ${shouldWrap ? 'flex-wrap' : ''} max-w-[10rem]`;
-}
+// Icons live outside the component so they are not re-created on every render.
+const PencilIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5a2.121 2.121 0 0 1 3 3z" />
+  </svg>
+);
+
+const TrashIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
+  </svg>
+);
 
 const Noteitem = ({ note }) => {
   const { editNote, deleteNote } = useContext(NoteContext);
@@ -109,20 +125,6 @@ const Noteitem = ({ note }) => {
     });
   };
 
-  // Inline SVG icons - fixed pencil icon
-  const PencilIcon = ({ className }) => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5a2.121 2.121 0 0 1 3 3z" />
-    </svg>
-  );
-
-  const TrashIcon = ({ className }) => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
-    </svg>
-  );
-
   return (
     <>
       <div
@@ -142,42 +144,39 @@ const Noteitem = ({ note }) => {
           <p className="text-ink-soft text-sm leading-relaxed line-clamp-4 flex-1">{note.description}</p>
         </div>
 
-        {/* Footer: three equal zones - date | tag | actions */}
-        <div className="note-card-footer flex items-center justify-between gap-4 mt-auto pt-3 border-t border-ink px-4 pb-4 mx-[-2px] mb-[-2px] border-b-0 border-r-0 border-l-0">
-          {/* Zone 1: Date (left) */}
-          <div className="flex-shrink-0 w-[33%] min-w-0">
-            <span className="text-mono text-xs text-ink-soft leading-none whitespace-nowrap truncate block">{formatDate(note.createdAt)}</span>
+        {/* Footer: one row, date | tag | actions. Styles live in .note-footer*. */}
+        <div className="note-footer">
+          <span className="note-footer__date">{formatDate(note.createdAt)}</span>
+
+          <div className="note-footer__tag-slot">
+            {note.tag && (
+              <span className="note-tag" title={note.tag}>
+                {formatTag(note.tag)}
+              </span>
+            )}
           </div>
 
-          {/* Zone 2: Tag (center) */}
-          <div className="flex-shrink-0 w-[34%] min-w-0 flex justify-center">
-            <span className={`tag-chip ${getTagClasses(note.tag).includes('flex-wrap') ? 'flex-wrap' : ''} max-w-full w-auto`}>
-              {formatTag(note.tag)}
-            </span>
-          </div>
-
-          {/* Zone 3: Actions (right) - edit + delete as single group */}
-          <div className="flex-shrink-0 w-[33%] min-w-0 flex justify-end">
-            <div className="note-footer-actions flex items-center gap-3 justify-end">
-              <button
-                className="btn-paper btn-icon bg-paper border-ink border hover:bg-paper-deep transition-colors disabled:opacity-40"
-                title="Edit Note"
-                onClick={() => !isLoading && !isDeleting && setIsModalOpen(true)}
-                disabled={isLoading || isDeleting}
-                aria-label="Edit note"
-              >
-                <PencilIcon className="text-ink-soft hover:text-cobalt" />
-              </button>
-              <button
-                className="btn-paper btn-icon btn-paper--danger bg-paper border-ink border hover:bg-blush hover:border-tomato transition-colors disabled:opacity-40"
-                title="Delete Note"
-                onClick={() => !isLoading && !isDeleting && handleDelete(note._id)}
-                disabled={isLoading || isDeleting}
-                aria-label="Delete note"
-              >
-                <TrashIcon className="text-ink-soft hover:text-tomato" />
-              </button>
-            </div>
+          <div className="note-footer__actions">
+            <button
+              type="button"
+              className="note-action note-action--edit"
+              title="Edit Note"
+              onClick={() => !isLoading && !isDeleting && setIsModalOpen(true)}
+              disabled={isLoading || isDeleting}
+              aria-label="Edit note"
+            >
+              <PencilIcon />
+            </button>
+            <button
+              type="button"
+              className="note-action note-action--danger"
+              title="Delete Note"
+              onClick={() => !isLoading && !isDeleting && handleDelete(note._id)}
+              disabled={isLoading || isDeleting}
+              aria-label="Delete note"
+            >
+              <TrashIcon />
+            </button>
           </div>
         </div>
       </div>

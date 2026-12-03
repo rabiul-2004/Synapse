@@ -666,13 +666,6 @@ a {
   word-break: break-all;
 }
 
-/* Note card footer action group */
-.note-footer-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
-
 /* Modal overlay */
 .modal-overlay {
   position: fixed;
@@ -745,4 +738,136 @@ a {
 /* Print styles */
 @media print {
   .no-print { display: none !important; }
+}
+
+/* ==========================================================================
+   Note card footer: date | tag | edit + delete
+   Paste at the END of your global stylesheet so it is not overridden.
+   Colours are hardcoded to the palette hexes; change them in one place below.
+   ========================================================================== */
+
+.note-footer {
+  --nf-ink: #1F1D2B;
+  --nf-ink-soft: rgba(31, 29, 43, 0.7);
+  --nf-paper: #F6F0E4;
+  --nf-paper-deep: #EDE4D3;
+  --nf-tomato: #E8503A;
+  --nf-cobalt: #2F55D4;
+  --nf-ctl: 2.25rem; /* one height shared by the tag chip and both buttons */
+
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--nf-ink);
+}
+
+/* Date (left) */
+.note-footer__date {
+  flex: 0 0 auto;
+  font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--nf-ink-soft);
+}
+
+/* Tag (takes the free space between date and actions, centred in it) */
+.note-footer__tag-slot {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.note-tag {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  height: var(--nf-ctl);
+  padding: 0 0.625rem;
+  border: 2px solid var(--nf-ink);
+  background: rgba(31, 29, 43, 0.08);
+  color: var(--nf-ink);
+  font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  line-height: calc(var(--nf-ctl) - 4px); /* control height minus the 2px borders = centred text */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Actions (right) */
+.note-footer__actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.note-action {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: var(--nf-ctl);
+  height: var(--nf-ctl);
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--nf-ink);
+  background: var(--nf-paper);
+  color: var(--nf-ink);
+  box-shadow: 3px 3px 0 var(--nf-ink);
+  cursor: pointer;
+  transform: none;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.note-action > svg {
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+  pointer-events: none;
+}
+
+.note-action:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--nf-ink);
+}
+
+.note-action:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--nf-ink);
+}
+
+.note-action:focus-visible {
+  outline: 2px solid var(--nf-cobalt);
+  outline-offset: 3px;
+}
+
+.note-action:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.note-action--edit:hover:not(:disabled) {
+  background: var(--nf-paper-deep);
+  color: var(--nf-cobalt);
+}
+
+.note-action--danger {
+  background: var(--nf-tomato);
+  color: var(--nf-paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note-action {
+    transition: none;
+  }
 }
